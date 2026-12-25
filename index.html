@@ -77,6 +77,8 @@
     input:focus, select:focus, textarea:focus { border-color: #df8375; box-shadow: 0 0 0 3px rgba(216, 74, 54, .1); }
     input::placeholder { color: #aab2b9; }
     .submit-button { white-space: nowrap; height: 38px; }
+    .form-actions { display: flex; gap: 7px; }
+    .form-actions .button { white-space: nowrap; }
     .content-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(330px, .9fr); gap: 18px; align-items: start; }
     .panel { padding: 18px; min-width: 0; }
     .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
@@ -125,7 +127,7 @@
     #file-input { display: none; }
     @media (max-width: 1120px) {
       .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .submit-button { grid-column: 4; }
+      .form-actions { grid-column: 4; }
       .content-grid { grid-template-columns: 1fr; }
       .dashboard { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
       .dashboard .panel-title, .dashboard-copy { grid-column: 1 / -1; }
@@ -143,7 +145,7 @@
       .kpi-value { font-size: 21px; }
       .entry-panel { padding: 15px 13px; }
       .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .submit-button { grid-column: auto; }
+      .form-actions { grid-column: 1 / -1; }
       .hint { display: none; }
       .panel { padding: 15px 12px; }
       .filters { grid-template-columns: 1fr; }
@@ -192,7 +194,10 @@
         <div class="field"><label for="price">Einkaufspreis / Stk. (€)</label><input id="price" name="price" type="text" inputmode="decimal" placeholder="0,00"></div>
         <div class="field"><label for="quantity">Menge</label><input id="quantity" name="quantity" type="number" min="1" step="1" value="1" required></div>
         <div class="field"><label for="notes">Notizen / Grading</label><input id="notes" name="notes" maxlength="240" placeholder="z. B. PSA 10"></div>
-        <button class="button primary submit-button" type="submit">Hinzufügen</button>
+        <div class="form-actions">
+          <button class="button primary submit-button" type="submit">Hinzufügen</button>
+          <button class="button cancel-button" id="cancel-edit-button" type="button" hidden>Abbrechen</button>
+        </div>
       </form>
     </section>
 
@@ -217,7 +222,7 @@
                 <th class="num"><button type="button" data-sort="quantity">Menge</button></th>
                 <th class="num"><button type="button" data-sort="total">Gesamtwert</button></th>
                 <th>Notizen</th>
-                <th aria-label="Aktionen"></th>
+                <th colspan="2" aria-label="Aktionen"></th>
               </tr>
             </thead>
             <tbody id="collection-body"></tbody>
@@ -269,8 +274,12 @@
       const storageNote = document.querySelector("#storage-note");
       const storageStatus = document.querySelector("#storage-status");
       const oneDriveButton = document.querySelector("#onedrive-button");
+      const cancelEditButton = document.querySelector("#cancel-edit-button");
+      const formHeading = document.querySelector("#entry-heading");
+      const submitButton = form.querySelector('[type="submit"]');
       let toastTimer;
       let cards = loadCards();
+      let editingCardId = null;
       let sort = { key: "createdAt", direction: "desc" };
       let msalClient = null;
       let driveAccount = null;
@@ -535,6 +544,7 @@
             <td class="num">${card.quantity.toLocaleString("de-DE")}</td>
             <td class="num total-cell">${money.format(card.price * card.quantity)}</td>
             <td class="notes-cell" title="${escapeHtml(card.notes)}">${escapeHtml(card.notes || "—")}</td>
+            <td class="actions-cell"><button class="button icon" type="button" data-edit="${escapeHtml(card.id)}" aria-label="${escapeHtml(card.name)} bearbeiten" title="Eintrag bearbeiten">✎</button></td>
             <td class="actions-cell"><button class="button icon" type="button" data-delete="${escapeHtml(card.id)}" aria-label="${escapeHtml(card.name)} entfernen" title="Eintrag entfernen">×</button></td>
           </tr>`;
         }).join("");
@@ -603,34 +613,73 @@
           document.querySelector("#name").focus();
           return;
         }
-        cards.unshift({
-          id: crypto.randomUUID(),
+        const cardData = {
           name,
           set: String(data.get("set") || "").trim(),
           number: String(data.get("number") || "").trim(),
           condition: String(data.get("condition")),
           price,
           quantity,
-          notes: String(data.get("notes") || "").trim(),
-          createdAt: Date.now()
-        });
+          notes: String(data.get("notes") || "").trim()
+        };
+        if (editingCardId) {
+          const card = cards.find(item => item.id === editingCardId);
+          if (!card) {
+            resetForm();
+            showToast("Der Eintrag konnte nicht gefunden werden.", true);
+            return;
+          }
+          Object.assign(card, cardData);
+        } else {
+          cards.unshift({ id: crypto.randomUUID(), ...cardData, createdAt: Date.now() });
+        }
+        const wasEditing = Boolean(editingCardId);
         saveCards();
-        form.reset();
-        document.querySelector("#quantity").value = "1";
+        resetForm();
         render();
         document.querySelector("#name").focus();
-        showToast("Karte wurde hinzugefügt.");
+        showToast(wasEditing ? "Änderungen wurden gespeichert." : "Karte wurde hinzugefügt.");
       });
 
       body.addEventListener("click", event => {
-        const button = event.target.closest("[data-delete]");
-        if (!button) return;
-        const card = cards.find(item => item.id === button.dataset.delete);
+        const editButton = event.target.closest("[data-edit]");
+        if (editButton) {
+          const card = cards.find(item => item.id === editButton.dataset.edit);
+          if (!card) return;
+          editingCardId = card.id;
+          for (const field of ["name", "set", "number", "condition", "price", "quantity", "notes"]) {
+            form.elements[field].value = field === "price" ? String(card.price).replace(".", ",") : card[field];
+          }
+          formHeading.textContent = "Karte bearbeiten";
+          submitButton.textContent = "Änderungen speichern";
+          cancelEditButton.hidden = false;
+          document.querySelector("#name").focus();
+          form.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        const deleteButton = event.target.closest("[data-delete]");
+        if (!deleteButton) return;
+        const card = cards.find(item => item.id === deleteButton.dataset.delete);
         if (!card || !confirm(`„${card.name}“ aus der Sammlung entfernen?`)) return;
         cards = cards.filter(item => item.id !== card.id);
+        if (editingCardId === card.id) resetForm();
         saveCards();
         render();
         showToast("Eintrag wurde entfernt.");
+      });
+
+      function resetForm() {
+        editingCardId = null;
+        form.reset();
+        document.querySelector("#quantity").value = "1";
+        formHeading.textContent = "＋ Karte hinzufügen";
+        submitButton.textContent = "Hinzufügen";
+        cancelEditButton.hidden = true;
+      }
+
+      cancelEditButton.addEventListener("click", () => {
+        resetForm();
+        document.querySelector("#name").focus();
       });
 
       document.querySelectorAll("[data-sort]").forEach(button => {
