@@ -51,9 +51,13 @@
     .button:hover { border-color: #bac3cb; background: #fafbfc; }
     .button.primary { border-color: var(--accent); background: var(--accent); color: #fff; }
     .button.primary:hover { border-color: var(--accent-dark); background: var(--accent-dark); }
+    .button.danger { border-color: #d84a36; color: #b93727; }
+    .button.danger:hover { border-color: #b93727; background: var(--soft-red); }
     .button.small { min-height: 34px; padding: 0 11px; font-size: 12px; }
     .button.icon { width: 34px; min-height: 34px; padding: 0; color: #84909a; }
     .button.icon:hover { color: var(--accent); border-color: #efc6bf; background: var(--soft-red); }
+    .button.selected { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .button.selected:hover { border-color: var(--accent-dark); background: var(--accent-dark); }
     .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 13px; margin-bottom: 17px; }
     .kpi, .panel, .entry-panel {
       border: 1px solid var(--line); border-radius: 13px; background: var(--paper); box-shadow: var(--shadow);
@@ -63,6 +67,7 @@
     .kpi-value { margin-top: 6px; font-size: 24px; line-height: 1; font-weight: 720; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
     .kpi-value.accent { color: var(--accent); }
     .entry-panel { position: sticky; top: 0; z-index: 5; padding: 17px 19px 18px; margin-bottom: 22px; }
+    .view-switcher { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
     .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
     .hint { color: var(--muted); font-size: 11px; }
@@ -80,7 +85,9 @@
     .form-actions { display: flex; gap: 7px; }
     .form-actions .button { white-space: nowrap; }
     .content-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+    .content-grid > [hidden] { display: none; }
     .panel { padding: 18px; min-width: 0; }
+    .data-management { margin-top: 18px; }
     .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
     .panel-title h2 { font-size: 16px; }
     .count-label { color: var(--muted); font-size: 12px; }
@@ -158,6 +165,23 @@
     .sales-table td:first-child, .sales-table th:first-child { padding-left: 4px; }
     .sales-table td:last-child, .sales-table th:last-child { padding-right: 4px; }
     .sales-table .button { min-height: 29px; padding: 0 8px; font-size: 11px; }
+    .inventory-chart { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .inventory-chart h3 { margin: 0 0 5px; font-size: 13px; }
+    .inventory-chart-summary { margin: 0 0 10px; color: var(--muted); font-size: 11px; }
+    .inventory-chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .inventory-chart-grid { stroke: #e9edf0; stroke-width: 1; }
+    .inventory-chart-axis-label { fill: #7d8892; font: 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .inventory-chart-area.stock { fill: #2382631a; }
+    .inventory-chart-area.revenue { fill: #d84a3620; }
+    .inventory-chart-line.stock { fill: none; stroke: var(--green); }
+    .inventory-chart-line.revenue { fill: none; stroke: var(--accent); }
+    .inventory-chart-line { stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
+    .inventory-chart-point.stock { fill: var(--green); }
+    .inventory-chart-point.revenue { fill: var(--accent); }
+    .inventory-chart-point { stroke: white; stroke-width: 2; }
+    .chart-period-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; }
+    .chart-period-label { margin-right: 3px; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .chart-period-picker .button[aria-pressed="true"] { border-color: var(--accent); background: var(--soft-red); color: var(--accent-dark); }
     .footnote { margin: 12px 0 0; color: #929ba3; font-size: 10px; }
     .toast { position: fixed; right: 24px; bottom: 24px; z-index: 20; padding: 11px 15px; border-radius: 9px; background: #24313d; color: white; box-shadow: 0 8px 24px #17212b2b; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; }
     .toast.show { opacity: 1; transform: translateY(0); }
@@ -240,8 +264,14 @@
       </form>
     </section>
 
+    <nav class="view-switcher" aria-label="Sammlungsansicht">
+      <button class="button selected" id="collection-view-button" type="button" aria-pressed="true" aria-controls="collection-view">Sammlung</button>
+      <button class="button" id="analytics-view-button" type="button" aria-pressed="false" aria-controls="analytics-view">Auswertung</button>
+      <button class="button" id="sales-view-button" type="button" aria-pressed="false" aria-controls="sales-view">Alle Verkäufe</button>
+    </nav>
+
     <div class="content-grid">
-      <section class="panel" aria-labelledby="collection-heading">
+      <section class="panel" id="collection-view" aria-labelledby="collection-heading">
         <div class="panel-title">
           <h2 id="collection-heading">Sammlung</h2>
           <span class="count-label" id="visible-count">0 Einträge</span>
@@ -274,15 +304,41 @@
         </div>
       </section>
 
-      <section class="panel dashboard" aria-labelledby="dashboard-heading">
+      <section class="panel dashboard" id="analytics-view" aria-labelledby="dashboard-heading" hidden>
         <div class="panel-title"><h2 id="dashboard-heading">Auswertung</h2></div>
         <p class="dashboard-copy">Sammlungswert nach Zustand und Ergebnisse deiner Verkäufe.</p>
         <div id="condition-breakdown"></div>
         <div id="sales-analysis"></div>
-        <div id="all-sales"></div>
+        <div class="chart-period-picker" id="chart-period-picker" role="group" aria-label="Zeitraum für beide Diagramme">
+          <span class="chart-period-label">Zeitraum</span>
+          <button class="button small" type="button" data-chart-period="month" aria-pressed="false">1 Monat</button>
+          <button class="button small" type="button" data-chart-period="quarter" aria-pressed="false">3 Monate</button>
+          <button class="button small" type="button" data-chart-period="year" aria-pressed="false">1 Jahr</button>
+          <button class="button small" type="button" data-chart-period="all" aria-pressed="true">Gesamter Zeitraum</button>
+        </div>
+        <section class="inventory-chart" aria-labelledby="inventory-chart-heading">
+          <h3 id="inventory-chart-heading">Bestandsentwicklung</h3>
+          <p class="inventory-chart-summary" id="inventory-chart-summary"></p>
+          <div id="inventory-chart-visual"></div>
+        </section>
+        <section class="inventory-chart" aria-labelledby="revenue-chart-heading">
+          <h3 id="revenue-chart-heading">Verkaufsumsätze</h3>
+          <p class="inventory-chart-summary" id="revenue-chart-summary"></p>
+          <div id="revenue-chart-visual"></div>
+        </section>
         <p class="footnote">Anteile zeigen den Anteil an Stückzahl bzw. Gesamtinvestition.</p>
       </section>
+      <section class="panel" id="sales-view" aria-label="Alle Verkäufe" hidden>
+        <div id="all-sales"></div>
+      </section>
     </div>
+    <section class="panel data-management" aria-labelledby="data-management-heading">
+      <div class="panel-title">
+        <h2 id="data-management-heading">Datenverwaltung</h2>
+        <button class="button danger" id="clear-data-button" type="button">Alle Daten löschen</button>
+      </div>
+      <p class="dashboard-copy">Löscht alle Karten und Verkaufsdaten auf diesem Gerät sowie in einem verbundenen OneDrive. Dieser Vorgang kann nicht rückgängig gemacht werden.</p>
+    </section>
   </main>
   <dialog id="sale-dialog" aria-labelledby="sale-heading">
     <form id="sale-form">
@@ -317,6 +373,7 @@
       const MICROSOFT_CLIENT_ID = "HIER_CLIENT_ID_EINTRAGEN";
       const GRAPH_SCOPES = ["Files.ReadWrite.AppFolder"];
       const ONEDRIVE_APP_FOLDER_URL = "https://graph.microsoft.com/v1.0/me/drive/special/approot";
+      const ONEDRIVE_FILE_METADATA_URL = "https://graph.microsoft.com/v1.0/me/drive/special/approot:/kartenarchiv.json";
       const ONEDRIVE_FILE_URL = "https://graph.microsoft.com/v1.0/me/drive/special/approot:/kartenarchiv.json:/content";
       const CONDITIONS = [
         { code: "M", label: "Mint (M)", color: "#3d9b7b" },
@@ -335,6 +392,7 @@
       const body = document.querySelector("#collection-body");
       const emptyState = document.querySelector("#empty-state");
       const toast = document.querySelector("#toast");
+      const page = document.querySelector(".page");
       const storageNote = document.querySelector("#storage-note");
       const storageStatus = document.querySelector("#storage-status");
       const oneDriveButton = document.querySelector("#onedrive-button");
@@ -351,6 +409,7 @@
       let sellingCardId = null;
       let editingSaleIndex = null;
       let sort = { key: "createdAt", direction: "desc" };
+      let chartPeriod = "all";
       let msalClient = null;
       let driveAccount = null;
       let oneDriveNeedsReconnect = false;
@@ -422,6 +481,18 @@
           body: contents
         });
         if (!response.ok) throw new Error(`OneDrive antwortete mit ${response.status}.`);
+      }
+
+      async function deleteOneDriveFile(account) {
+        await cloudSaveQueue;
+        const token = await accessToken(account, true);
+        const response = await fetch(ONEDRIVE_FILE_METADATA_URL, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!response.ok && response.status !== 404) {
+          throw new Error(`OneDrive-Datei konnte nicht gelöscht werden (${response.status}).`);
+        }
       }
 
       function queueOneDriveSave(account, contents) {
@@ -595,12 +666,16 @@
 
       function render() {
         const totalCards = cards.reduce((sum, card) => sum + card.quantity, 0);
-        const investment = cards.reduce((sum, card) => sum + card.price * card.quantity, 0);
+        const collectionInvestment = cards.reduce((sum, card) => sum + card.price * card.quantity, 0);
+        const allSales = cards.flatMap(card => (card.sales || []).map((sale, saleIndex) => ({ ...sale, card, saleIndex })));
+        const soldCards = allSales.reduce((sum, sale) => sum + sale.quantity, 0);
+        const acquiredCards = totalCards + soldCards;
+        const totalInvestment = collectionInvestment + allSales.reduce((sum, sale) =>
+          sum + (sale.unitCost ?? sale.card.price) * sale.quantity, 0);
         document.querySelector("#kpi-cards").textContent = totalCards.toLocaleString("de-DE");
         document.querySelector("#kpi-items").textContent = cards.length.toLocaleString("de-DE");
-        document.querySelector("#kpi-investment").textContent = money.format(investment);
-        document.querySelector("#kpi-average").textContent = money.format(totalCards ? investment / totalCards : 0);
-        const allSales = cards.flatMap(card => (card.sales || []).map((sale, saleIndex) => ({ ...sale, card, saleIndex })));
+        document.querySelector("#kpi-investment").textContent = money.format(totalInvestment);
+        document.querySelector("#kpi-average").textContent = money.format(acquiredCards ? totalInvestment / acquiredCards : 0);
         const realizedProfit = allSales.reduce((sum, sale) =>
           sum + (sale.unitPrice - (sale.unitCost ?? sale.card.price)) * sale.quantity, 0);
         document.querySelector("#kpi-profit").textContent = money.format(realizedProfit);
@@ -631,8 +706,189 @@
           </tr>`;
         }).join("");
         emptyState.hidden = visible.length > 0;
-        renderBreakdown(totalCards, investment);
+        renderBreakdown(totalCards, collectionInvestment);
         renderSalesAnalysis(allSales);
+        const chartRange = getChartRange();
+        renderInventoryChart(totalCards, chartRange);
+        renderSalesRevenueChart(allSales, chartRange);
+      }
+
+      function startOfDay(timestamp) {
+        const date = new Date(timestamp);
+        date.setHours(0, 0, 0, 0);
+        return date.getTime();
+      }
+
+      function getChartRange() {
+        const end = startOfDay(Date.now());
+        const monthsByPeriod = { month: 1, quarter: 3, year: 12 };
+        const months = monthsByPeriod[chartPeriod];
+        if (!months) return { start: null, end };
+
+        const startDate = new Date(end);
+        const originalDay = startDate.getDate();
+        startDate.setDate(1);
+        startDate.setMonth(startDate.getMonth() - months);
+        startDate.setDate(Math.min(originalDay,
+          new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0).getDate()));
+        return { start: startDate.getTime(), end };
+      }
+
+      function renderInventoryChart(currentStock, range) {
+        const container = document.querySelector("#inventory-chart-visual");
+        const summary = document.querySelector("#inventory-chart-summary");
+        const changesByDay = new Map();
+        const addChange = (timestamp, quantity) => {
+          const day = startOfDay(timestamp);
+          changesByDay.set(day, (changesByDay.get(day) || 0) + quantity);
+        };
+
+        cards.forEach(card => {
+          const sales = card.sales || [];
+          const soldQuantity = sales.reduce((sum, sale) => sum + sale.quantity, 0);
+          addChange(card.createdAt, card.quantity + soldQuantity);
+          sales.forEach(sale => addChange(sale.soldAt, -sale.quantity));
+        });
+
+        const changes = [...changesByDay.entries()].sort((a, b) => a[0] - b[0]);
+        if (!changes.length) {
+          summary.textContent = "";
+          container.innerHTML = `<div class="dashboard-empty">Deine Bestandsentwicklung erscheint hier, sobald du Karten erfasst.</div>`;
+          return;
+        }
+
+        const firstDay = range.start ?? changes[0][0];
+        const lastChangeDay = changes[changes.length - 1][0];
+        const end = range.start === null ? Math.max(range.end, lastChangeDay) : range.end;
+        let stock = changes.reduce((sum, [day, quantity]) => day < firstDay ? sum + quantity : sum, 0);
+        const points = [{ day: firstDay, value: stock + (changesByDay.get(firstDay) || 0) }];
+        stock = points[0].value;
+        changes.forEach(([day, quantity]) => {
+          if (day > firstDay && day <= end) {
+            stock += quantity;
+            points.push({ day, value: stock });
+          }
+        });
+        if (end > points[points.length - 1].day) points.push({ day: end, value: stock });
+
+        summary.textContent = `Aktuell: ${currentStock.toLocaleString("de-DE")} ${currentStock === 1 ? "Karte" : "Karten"} · Verlauf aus Anlagedatum und erfassten Verkäufen rekonstruiert`;
+        renderTimeSeriesChart(container, points, {
+          id: "inventory-chart",
+          title: "Bestandsentwicklung",
+          description: "Kumulierte Kartenanzahl nach erfasstem Anlagedatum und Verkaufszeitpunkt.",
+          series: "stock",
+          integerTicks: true,
+          formatValue: value => `${value.toLocaleString("de-DE")} Karten`
+        });
+      }
+
+      function renderSalesRevenueChart(sales, range) {
+        const container = document.querySelector("#revenue-chart-visual");
+        const summary = document.querySelector("#revenue-chart-summary");
+        const revenueByDay = new Map();
+        sales.forEach(sale => {
+          const day = startOfDay(sale.soldAt);
+          revenueByDay.set(day, (revenueByDay.get(day) || 0) + sale.quantity * sale.unitPrice);
+        });
+        const salesByDay = [...revenueByDay.entries()].sort((a, b) => a[0] - b[0]);
+        if (!salesByDay.length) {
+          summary.textContent = `Umsatz im Zeitraum: ${money.format(0)}`;
+          container.innerHTML = `<div class="dashboard-empty">Noch keine Verkaufsumsätze erfasst.</div>`;
+          return;
+        }
+
+        const firstSaleDay = salesByDay[0][0];
+        const firstDay = range.start ?? firstSaleDay;
+        const lastSaleDay = salesByDay[salesByDay.length - 1][0];
+        const end = range.start === null ? Math.max(range.end, lastSaleDay) : range.end;
+        const periodSales = salesByDay.filter(([day]) => day >= firstDay && day <= end);
+        const totalRevenue = periodSales.reduce((sum, [, revenue]) => sum + revenue, 0);
+        summary.textContent = `Umsatz im Zeitraum: ${money.format(totalRevenue)} · kumulierte Erlöse`;
+        if (!periodSales.length) {
+          container.innerHTML = `<div class="dashboard-empty">Keine Verkaufsumsätze in diesem Zeitraum.</div>`;
+          return;
+        }
+
+        let cumulativeRevenue = 0;
+        const points = [];
+        if (range.start !== null && periodSales[0][0] > firstDay) {
+          points.push({ day: firstDay, value: 0 });
+        }
+        periodSales.forEach(([day, revenue]) => {
+          cumulativeRevenue += revenue;
+          points.push({ day, value: cumulativeRevenue });
+        });
+        if (end > points[points.length - 1].day) points.push({ day: end, value: cumulativeRevenue });
+        renderTimeSeriesChart(container, points, {
+          id: "revenue-chart",
+          title: "Verkaufsumsätze",
+          description: "Kumulierte Verkaufserlöse im ausgewählten Zeitraum.",
+          series: "revenue",
+          integerTicks: false,
+          formatValue: value => money.format(value)
+        });
+      }
+
+      function renderTimeSeriesChart(container, points, chart) {
+        const width = 720, height = 250;
+        const plot = { left: chart.series === "revenue" ? 96 : 58, right: 704, top: 16, bottom: 204 };
+        const minDay = points[0].day;
+        const maxDay = points[points.length - 1].day;
+        const minValue = points.reduce((min, point) => Math.min(min, point.value), 0);
+        const maxValue = points.reduce((max, point) => Math.max(max, point.value), 1);
+        const x = day => minDay === maxDay
+          ? (plot.left + plot.right) / 2
+          : plot.left + (day - minDay) / (maxDay - minDay) * (plot.right - plot.left);
+        const y = value => plot.bottom - (value - minValue) / (maxValue - minValue) * (plot.bottom - plot.top);
+        const linePath = points.reduce((path, point, index) => {
+          if (index === 0) return `M ${x(point.day)} ${y(point.value)}`;
+          return `${path} H ${x(point.day)} V ${y(point.value)}`;
+        }, "");
+        const baseline = y(0);
+        const areaPath = `${linePath} L ${x(points[points.length - 1].day)} ${baseline} L ${x(points[0].day)} ${baseline} Z`;
+        const dateFormatter = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "short", year: "2-digit" });
+        let tickValues;
+        if (chart.integerTicks) {
+          const step = Math.max(1, Math.ceil((maxValue - minValue) / 4));
+          tickValues = [minValue];
+          for (let tick = Math.ceil(minValue / step) * step; tick < maxValue; tick += step) {
+            if (tick > minValue) tickValues.push(tick);
+          }
+          tickValues.push(maxValue);
+        } else {
+          const rawStep = (maxValue - minValue) / 4;
+          const magnitude = 10 ** Math.floor(Math.log10(rawStep));
+          const normalized = rawStep / magnitude;
+          const step = (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * magnitude;
+          tickValues = [minValue];
+          for (let tick = Math.ceil(minValue / step) * step; tick < maxValue; tick += step) {
+            if (tick > minValue + step * 1e-9) tickValues.push(tick);
+          }
+          tickValues.push(maxValue);
+        }
+        const grid = tickValues.map(value => {
+          const label = chart.formatValue(value);
+          const position = y(value);
+          return `<g><line class="inventory-chart-grid" x1="${plot.left}" y1="${position}" x2="${plot.right}" y2="${position}"></line>
+            <text class="inventory-chart-axis-label" x="${plot.left - 10}" y="${position + 3}" text-anchor="end">${label}</text></g>`;
+        }).join("");
+        const xIndexes = [...new Set([0, Math.floor((points.length - 1) / 2), points.length - 1])];
+        const dateLabels = xIndexes.map(index => {
+          const point = points[index];
+          return `<text class="inventory-chart-axis-label" x="${x(point.day)}" y="${height - 10}" text-anchor="middle">${dateFormatter.format(point.day)}</text>`;
+        }).join("");
+        const markers = points.length <= 40 ? points.map(point =>
+          `<circle class="inventory-chart-point ${chart.series}" cx="${x(point.day)}" cy="${y(point.value)}" r="3.5"><title>${dateFormatter.format(point.day)}: ${chart.formatValue(point.value)}</title></circle>`
+        ).join("") : "";
+
+        container.innerHTML = `<svg class="inventory-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${chart.id}-title ${chart.id}-description">
+          <title id="${chart.id}-title">${chart.title}</title>
+          <desc id="${chart.id}-description">${chart.description}</desc>
+          ${grid}
+          <path class="inventory-chart-area ${chart.series}" d="${areaPath}"></path>
+          <path class="inventory-chart-line ${chart.series}" d="${linePath}"></path>
+          ${markers}${dateLabels}
+        </svg>`;
       }
 
       function compareCards(a, b) {
@@ -1026,6 +1282,41 @@
       });
       document.querySelector("#search").addEventListener("input", render);
       document.querySelector("#condition-filter").addEventListener("change", render);
+      const collectionView = document.querySelector("#collection-view");
+      const analyticsView = document.querySelector("#analytics-view");
+      const salesView = document.querySelector("#sales-view");
+      const collectionViewButton = document.querySelector("#collection-view-button");
+      const analyticsViewButton = document.querySelector("#analytics-view-button");
+      const salesViewButton = document.querySelector("#sales-view-button");
+      const views = {
+        collection: collectionView,
+        analytics: analyticsView,
+        sales: salesView
+      };
+      const viewButtons = {
+        collection: collectionViewButton,
+        analytics: analyticsViewButton,
+        sales: salesViewButton
+      };
+      function showView(view) {
+        Object.entries(views).forEach(([name, panel]) => {
+          panel.hidden = name !== view;
+          viewButtons[name].classList.toggle("selected", name === view);
+          viewButtons[name].setAttribute("aria-pressed", String(name === view));
+        });
+      }
+      collectionViewButton.addEventListener("click", () => showView("collection"));
+      analyticsViewButton.addEventListener("click", () => showView("analytics"));
+      salesViewButton.addEventListener("click", () => showView("sales"));
+      document.querySelector("#chart-period-picker").addEventListener("click", event => {
+        const button = event.target.closest("[data-chart-period]");
+        if (!button || button.dataset.chartPeriod === chartPeriod) return;
+        chartPeriod = button.dataset.chartPeriod;
+        document.querySelectorAll("[data-chart-period]").forEach(option => {
+          option.setAttribute("aria-pressed", String(option === button));
+        });
+        render();
+      });
 
       function exportJson() {
         download(`kartenarchiv-${dateStamp()}.json`, JSON.stringify(cards, null, 2), "application/json;charset=utf-8");
@@ -1052,6 +1343,44 @@
       oneDriveButton.addEventListener("click", () => {
         if (driveAccount && !oneDriveNeedsReconnect) disconnectOneDrive();
         else connectOneDrive();
+      });
+      document.querySelector("#clear-data-button").addEventListener("click", async event => {
+        const account = driveAccount || msalClient?.getAllAccounts()[0] || null;
+        const cloudDescription = account
+          ? "auf diesem Gerät und in deinem OneDrive"
+          : "auf diesem Gerät";
+        if (!confirm(`Alle Karten und Verkaufsdaten ${cloudDescription} endgültig löschen?`)) return;
+        if (!confirm("Letzte Bestätigung: Die Daten werden unwiderruflich gelöscht. Möchtest du fortfahren?")) return;
+
+        const button = event.currentTarget;
+        button.disabled = true;
+        page.inert = true;
+        saleDialog.close();
+        try {
+          if (account) await deleteOneDriveFile(account);
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(PENDING_SYNC_KEY);
+          cards = [];
+          resetForm();
+          document.querySelector("#search").value = "";
+          document.querySelector("#condition-filter").value = "";
+          render();
+          if (account) {
+            driveAccount = account;
+            oneDriveNeedsReconnect = false;
+            oneDriveButton.textContent = "OneDrive abmelden";
+            setStorageStatus("OneDrive verbunden; Sammlung gelöscht", "connected");
+          } else {
+            setStorageStatus("Nur lokal gespeichert", "local");
+          }
+          showToast("Alle Karten und Verkaufsdaten wurden gelöscht.");
+        } catch (error) {
+          console.error("Daten konnten nicht vollständig gelöscht werden.", error);
+          showToast(`Löschen fehlgeschlagen: ${error.message}`, true);
+        } finally {
+          page.inert = false;
+          button.disabled = false;
+        }
       });
       document.querySelector("#import-button").addEventListener("click", () => document.querySelector("#file-input").click());
       document.querySelector("#file-input").addEventListener("change", async event => {
