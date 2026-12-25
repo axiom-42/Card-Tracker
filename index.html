@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>Kartenarchiv — Pokémon-Sammlung</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #6d7885;
+      --line: #e5e9ed;
+      --paper: #fff;
+      --canvas: #f5f6f8;
+      --accent: #d84a36;
+      --accent-dark: #b93727;
+      --soft-red: #fff0ed;
+      --green: #238263;
+      --shadow: 0 12px 36px rgba(25, 38, 51, .055);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .page { width: min(1440px, 100% - 64px); margin: 0 auto; padding: 28px 0 64px; }
+    .topline { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 42px; height: 42px;
+      border-radius: 14px; background: var(--accent); color: white; font-size: 22px;
+      box-shadow: 0 6px 14px rgba(216, 74, 54, .2);
+    }
+    .eyebrow { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 1px 0 0; font-size: 21px; letter-spacing: -.035em; }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .storage-note { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; margin-right: 7px; }
+    .storage-dot { width: 7px; height: 7px; border-radius: 50%; background: #aab2b9; }
+    .storage-note[data-state="connected"] .storage-dot { background: #38a77f; }
+    .storage-note[data-state="error"] .storage-dot { background: var(--accent); }
+    .button {
+      min-height: 38px; padding: 0 13px; border: 1px solid var(--line); border-radius: 9px;
+      background: white; color: var(--ink); font-weight: 650; transition: .15s ease;
+    }
+    .button:hover { border-color: #bac3cb; background: #fafbfc; }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .button.primary:hover { border-color: var(--accent-dark); background: var(--accent-dark); }
+    .button.small { min-height: 34px; padding: 0 11px; font-size: 12px; }
+    .button.icon { width: 34px; min-height: 34px; padding: 0; color: #84909a; }
+    .button.icon:hover { color: var(--accent); border-color: #efc6bf; background: var(--soft-red); }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 17px; }
+    .kpi, .panel, .entry-panel {
+      border: 1px solid var(--line); border-radius: 13px; background: var(--paper); box-shadow: var(--shadow);
+    }
+    .kpi { padding: 16px 18px; min-height: 91px; }
+    .kpi-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .kpi-value { margin-top: 6px; font-size: 24px; line-height: 1; font-weight: 720; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    .kpi-value.accent { color: var(--accent); }
+    .entry-panel { position: sticky; top: 0; z-index: 5; padding: 17px 19px 18px; margin-bottom: 22px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+    .hint { color: var(--muted); font-size: 11px; }
+    .form-grid { display: grid; grid-template-columns: 1.25fr 1.1fr .72fr 1fr .85fr .7fr 1.25fr auto; align-items: end; gap: 10px; }
+    .field { min-width: 0; }
+    label { display: block; margin: 0 0 5px; color: #596572; font-size: 11px; font-weight: 650; }
+    .required { color: var(--accent); }
+    input, select, textarea {
+      width: 100%; height: 38px; padding: 0 10px; border: 1px solid #dfe4e8; border-radius: 8px;
+      outline: none; background: white; color: var(--ink); transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #df8375; box-shadow: 0 0 0 3px rgba(216, 74, 54, .1); }
+    input::placeholder { color: #aab2b9; }
+    .submit-button { white-space: nowrap; height: 38px; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(330px, .9fr); gap: 18px; align-items: start; }
+    .panel { padding: 18px; min-width: 0; }
+    .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .panel-title h2 { font-size: 16px; }
+    .count-label { color: var(--muted); font-size: 12px; }
+    .filters { display: grid; grid-template-columns: minmax(180px, 1fr) 155px; gap: 9px; margin-bottom: 13px; }
+    .search-wrap { position: relative; }
+    .search-wrap span { position: absolute; top: 8px; left: 10px; color: #909aa3; font-size: 16px; }
+    .search-wrap input { padding-left: 32px; }
+    .table-scroll { overflow-x: auto; margin: 0 -18px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 10px 12px; background: #fafbfc; color: #76818c; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+    th:first-child, td:first-child { padding-left: 18px; }
+    th:last-child, td:last-child { padding-right: 18px; }
+    th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+    th button:hover { color: var(--ink); }
+    td { padding: 12px; border-top: 1px solid #eef0f2; vertical-align: middle; font-size: 12px; }
+    tbody tr:hover { background: #fcfcfd; }
+    .card-name { font-weight: 680; font-size: 13px; }
+    .subtext { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .condition-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 20px; background: #f2f4f6; color: #4d5964; white-space: nowrap; font-size: 10px; font-weight: 700; }
+    .condition-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--condition-color, #84909a); }
+    .total-cell { font-weight: 700; }
+    .notes-cell { max-width: 140px; color: var(--muted); overflow-wrap: anywhere; }
+    .actions-cell { width: 48px; }
+    .empty-state { padding: 42px 18px; text-align: center; color: var(--muted); }
+    .empty-icon { margin-bottom: 8px; font-size: 27px; }
+    .empty-state strong { display: block; margin-bottom: 3px; color: var(--ink); font-size: 13px; }
+    .dashboard .panel-title { margin-bottom: 5px; }
+    .dashboard-copy { margin: 0 0 15px; color: var(--muted); font-size: 11px; }
+    .condition-row { padding: 12px 0; border-top: 1px solid #eef0f2; }
+    .condition-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .condition-name { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 680; }
+    .condition-name .condition-pill { padding: 3px 6px; }
+    .condition-meta { color: var(--muted); font-size: 10px; text-align: right; white-space: nowrap; }
+    .metric-line { display: grid; grid-template-columns: 42px 1fr 54px; align-items: center; gap: 8px; margin-top: 5px; color: #78838d; font-size: 10px; }
+    .bar-track { height: 5px; overflow: hidden; border-radius: 5px; background: #f0f2f4; }
+    .bar { height: 100%; min-width: 0; border-radius: inherit; background: var(--bar-color, #d84a36); transition: width .2s ease; }
+    .metric-value { color: #515d68; text-align: right; font-variant-numeric: tabular-nums; }
+    .dashboard-empty { padding: 29px 5px 13px; text-align: center; color: var(--muted); font-size: 12px; }
+    .footnote { margin: 12px 0 0; color: #929ba3; font-size: 10px; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 20; padding: 11px 15px; border-radius: 9px; background: #24313d; color: white; box-shadow: 0 8px 24px #17212b2b; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: #a73527; }
+    #file-input { display: none; }
+    @media (max-width: 1120px) {
+      .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .submit-button { grid-column: 4; }
+      .content-grid { grid-template-columns: 1fr; }
+      .dashboard { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+      .dashboard .panel-title, .dashboard-copy { grid-column: 1 / -1; }
+    }
+    @media (max-width: 700px) {
+      .page { width: min(100% - 28px, 560px); padding-top: 17px; }
+      .topline { align-items: flex-start; margin-bottom: 17px; }
+      .brand-mark { width: 37px; height: 37px; }
+      h1 { font-size: 18px; }
+      .storage-note { display: none; }
+      .top-actions { gap: 6px; }
+      .top-actions .button { min-height: 34px; padding: 0 9px; font-size: 11px; }
+      .kpis { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+      .kpi { min-height: 78px; padding: 13px; }
+      .kpi-value { font-size: 21px; }
+      .entry-panel { padding: 15px 13px; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .submit-button { grid-column: auto; }
+      .hint { display: none; }
+      .panel { padding: 15px 12px; }
+      .filters { grid-template-columns: 1fr; }
+      .table-scroll { margin: 0 -12px; }
+      th:first-child, td:first-child { padding-left: 12px; }
+      th:last-child, td:last-child { padding-right: 12px; }
+      th, td { padding-right: 9px; padding-left: 9px; }
+      .dashboard { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topline">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">◉</div>
+        <div><div class="eyebrow">Deine Sammlung</div><h1>Kartenarchiv</h1></div>
+      </div>
+      <div class="top-actions">
+        <span class="storage-note" id="storage-note" data-state="local" role="status"><span class="storage-dot"></span><span id="storage-status">Nur lokal gespeichert</span></span>
+        <button class="button small" id="onedrive-button" type="button">Mit OneDrive verbinden</button>
+        <button class="button small" id="import-button" type="button">Importieren</button>
+        <button class="button small" id="export-json-button" type="button">JSON ↓</button>
+        <button class="button small" id="export-csv-button" type="button">CSV ↓</button>
+        <input id="file-input" type="file" accept=".json,.csv,application/json,text/csv">
+      </div>
+    </header>
+
+    <section class="kpis" aria-label="Sammlungskennzahlen">
+      <article class="kpi"><div class="kpi-label">Gesamtanzahl Karten</div><div class="kpi-value" id="kpi-cards">0</div></article>
+      <article class="kpi"><div class="kpi-label">Verschiedene Einträge</div><div class="kpi-value" id="kpi-items">0</div></article>
+      <article class="kpi"><div class="kpi-label">Gesamtinvestition</div><div class="kpi-value accent" id="kpi-investment">0,00 €</div></article>
+      <article class="kpi"><div class="kpi-label">Ø Einkaufspreis pro Karte</div><div class="kpi-value" id="kpi-average">0,00 €</div></article>
+    </section>
+
+    <section class="entry-panel" aria-labelledby="entry-heading">
+      <div class="section-heading">
+        <h2 id="entry-heading">＋ Karte hinzufügen</h2>
+        <span class="hint">Mit Enter speichern · Pflichtfeld: Kartenname</span>
+      </div>
+      <form id="card-form" class="form-grid">
+        <div class="field"><label for="name">Kartenname <span class="required">*</span></label><input id="name" name="name" required maxlength="120" placeholder="z. B. Glurak"></div>
+        <div class="field"><label for="set">Set / Edition</label><input id="set" name="set" maxlength="120" placeholder="z. B. Basis-Set"></div>
+        <div class="field"><label for="number">Karten-Nr.</label><input id="number" name="number" maxlength="32" placeholder="4/102"></div>
+        <div class="field"><label for="condition">Zustand</label><select id="condition" name="condition"></select></div>
+        <div class="field"><label for="price">Einkaufspreis / Stk. (€)</label><input id="price" name="price" type="text" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label for="quantity">Menge</label><input id="quantity" name="quantity" type="number" min="1" step="1" value="1" required></div>
+        <div class="field"><label for="notes">Notizen / Grading</label><input id="notes" name="notes" maxlength="240" placeholder="z. B. PSA 10"></div>
+        <button class="button primary submit-button" type="submit">Hinzufügen</button>
+      </form>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel" aria-labelledby="collection-heading">
+        <div class="panel-title">
+          <h2 id="collection-heading">Sammlung</h2>
+          <span class="count-label" id="visible-count">0 Einträge</span>
+        </div>
+        <div class="filters">
+          <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Sammlung durchsuchen" placeholder="Name, Set, Nummer oder Notiz suchen"></div>
+          <select id="condition-filter" aria-label="Nach Zustand filtern"></select>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th><button type="button" data-sort="name">Karte</button></th>
+                <th><button type="button" data-sort="set">Set / Nr.</button></th>
+                <th><button type="button" data-sort="condition">Zustand</button></th>
+                <th class="num"><button type="button" data-sort="price">EK / Stk.</button></th>
+                <th class="num"><button type="button" data-sort="quantity">Menge</button></th>
+                <th class="num"><button type="button" data-sort="total">Gesamtwert</button></th>
+                <th>Notizen</th>
+                <th aria-label="Aktionen"></th>
+              </tr>
+            </thead>
+            <tbody id="collection-body"></tbody>
+          </table>
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon" aria-hidden="true">🗂️</div>
+            <strong>Noch keine Karten erfasst</strong>
+            Füge oben deine erste Karte hinzu oder importiere eine Datei.
+          </div>
+        </div>
+      </section>
+
+      <section class="panel dashboard" aria-labelledby="dashboard-heading">
+        <div class="panel-title"><h2 id="dashboard-heading">Zustandsanalyse</h2></div>
+        <p class="dashboard-copy">Stückzahl, investierter Gesamtwert und deren Anteil je Zustand.</p>
+        <div id="condition-breakdown"></div>
+        <p class="footnote">Anteile zeigen den Anteil an Stückzahl bzw. Gesamtinvestition.</p>
+      </section>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "kartenarchiv.pokemon.v1";
+      const PENDING_SYNC_KEY = "kartenarchiv.pokemon.pendingOneDriveSync";
+      const MICROSOFT_CLIENT_ID = "HIER_CLIENT_ID_EINTRAGEN";
+      const GRAPH_SCOPES = ["Files.ReadWrite.AppFolder"];
+      const ONEDRIVE_APP_FOLDER_URL = "https://graph.microsoft.com/v1.0/me/drive/special/approot";
+      const ONEDRIVE_FILE_URL = "https://graph.microsoft.com/v1.0/me/drive/special/approot:/kartenarchiv.json:/content";
+      const CONDITIONS = [
+        { code: "M", label: "Mint (M)", color: "#3d9b7b" },
+        { code: "NM", label: "Near Mint (NM)", color: "#64a786" },
+        { code: "EX", label: "Excellent (EX)", color: "#88a74f" },
+        { code: "GD", label: "Good (GD)", color: "#c59d42" },
+        { code: "LP", label: "Lightly Played (LP)", color: "#d28a43" },
+        { code: "PL", label: "Played (PL)", color: "#d56c4c" },
+        { code: "PO", label: "Poor (PO)", color: "#ad5b67" }
+      ];
+      const byCode = new Map(CONDITIONS.map(item => [item.code, item]));
+      const money = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+      const form = document.querySelector("#card-form");
+      const body = document.querySelector("#collection-body");
+      const emptyState = document.querySelector("#empty-state");
+      const toast = document.querySelector("#toast");
+      const storageNote = document.querySelector("#storage-note");
+      const storageStatus = document.querySelector("#storage-status");
+      const oneDriveButton = document.querySelector("#onedrive-button");
+      let toastTimer;
+      let cards = loadCards();
+      let sort = { key: "createdAt", direction: "desc" };
+      let msalClient = null;
+      let driveAccount = null;
+      let oneDriveNeedsReconnect = false;
+      let cloudSaveQueue = Promise.resolve();
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      function loadCards() {
+        try {
+          const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(stored) ? stored.filter(isValidCard) : [];
+        } catch (error) {
+          console.error("Sammlung konnte nicht aus dem lokalen Speicher geladen werden.", error);
+          showToast("Lokaler Speicher konnte nicht gelesen werden; die Sammlung ist leer.", true);
+          return [];
+        }
+      }
+
+      function isValidCard(card) {
+        return card && typeof card.id === "string" && typeof card.name === "string" &&
+          typeof card.set === "string" && typeof card.number === "string" &&
+          byCode.has(card.condition) && Number.isFinite(card.price) && card.price >= 0 &&
+          Number.isInteger(card.quantity) && card.quantity > 0 &&
+          typeof card.notes === "string" && Number.isFinite(card.createdAt);
+      }
+
+      function saveCards(syncToOneDrive = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+        } catch (error) {
+          console.error("Sammlung konnte nicht lokal gespeichert werden.", error);
+          showToast("Speichern fehlgeschlagen. Prüfe den verfügbaren Speicher.", true);
+          return;
+        }
+        if (syncToOneDrive && driveAccount) {
+          localStorage.setItem(PENDING_SYNC_KEY, "true");
+          queueOneDriveSave(driveAccount, JSON.stringify(cards));
+        }
+      }
+
+      function setStorageStatus(message, state) {
+        storageStatus.textContent = message;
+        storageNote.dataset.state = state;
+      }
+
+      function accessToken(account, allowInteraction = false) {
+        return msalClient.acquireTokenSilent({ scopes: GRAPH_SCOPES, account }).catch(error => {
+          if (!allowInteraction || !(error instanceof msal.InteractionRequiredAuthError)) throw error;
+          return msalClient.acquireTokenPopup({ scopes: GRAPH_SCOPES, account });
+        }).then(result => result.accessToken);
+      }
+
+      async function uploadOneDriveFile(account, contents, allowInteraction = false) {
+        const token = await accessToken(account, allowInteraction);
+        const response = await fetch(ONEDRIVE_FILE_URL, {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: contents
+        });
+        if (!response.ok) throw new Error(`OneDrive antwortete mit ${response.status}.`);
+      }
+
+      function queueOneDriveSave(account, contents) {
+        cloudSaveQueue = cloudSaveQueue.then(async () => {
+          if (!driveAccount || driveAccount.homeAccountId !== account.homeAccountId) return;
+          await uploadOneDriveFile(account, contents);
+          if (localStorage.getItem(STORAGE_KEY) === contents) {
+            localStorage.removeItem(PENDING_SYNC_KEY);
+          }
+          oneDriveNeedsReconnect = false;
+          oneDriveButton.textContent = "OneDrive abmelden";
+          setStorageStatus("In OneDrive gespeichert", "connected");
+        }).catch(error => {
+          console.error("Sammlung konnte nicht in OneDrive gespeichert werden.", error);
+          oneDriveNeedsReconnect = true;
+          oneDriveButton.textContent = "OneDrive erneut verbinden";
+          setStorageStatus("OneDrive-Speichern fehlgeschlagen", "error");
+          showToast("Lokal gespeichert, aber OneDrive-Synchronisierung fehlgeschlagen.", true);
+        });
+      }
+
+      async function loadOneDrive(account, allowInteraction = false) {
+        const hasPendingChanges = localStorage.getItem(PENDING_SYNC_KEY) === "true";
+        if (hasPendingChanges && confirm("Auf diesem Gerät gibt es noch nicht synchronisierte Änderungen. OK: Diese Sammlung in OneDrive speichern. Abbrechen: Die Sammlung aus OneDrive laden und lokale Änderungen verwerfen.")) {
+          await uploadOneDriveFile(account, JSON.stringify(cards), allowInteraction);
+          localStorage.removeItem(PENDING_SYNC_KEY);
+          driveAccount = account;
+          oneDriveNeedsReconnect = false;
+          oneDriveButton.textContent = "OneDrive abmelden";
+          setStorageStatus("In OneDrive gespeichert", "connected");
+          showToast("Lokale Änderungen wurden in OneDrive gespeichert.");
+          return;
+        }
+        const token = await accessToken(account, allowInteraction);
+        const folderResponse = await fetch(ONEDRIVE_APP_FOLDER_URL, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!folderResponse.ok) throw new Error(`OneDrive-App-Ordner konnte nicht geöffnet werden (${folderResponse.status}).`);
+        const response = await fetch(ONEDRIVE_FILE_URL, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (response.status === 404) {
+          await uploadOneDriveFile(account, JSON.stringify(cards), allowInteraction);
+        } else {
+          if (!response.ok) throw new Error(`OneDrive antwortete mit ${response.status}.`);
+          const remoteCards = await response.json();
+          if (!Array.isArray(remoteCards) || !remoteCards.every(isValidCard)) {
+            throw new Error("Die Datei in OneDrive enthält keine gültige Sammlung.");
+          }
+          if (!hasPendingChanges && cards.length && JSON.stringify(cards) !== JSON.stringify(remoteCards) &&
+              confirm("Auf diesem Gerät gibt es bereits Karten, die sich von OneDrive unterscheiden. OK: Diese Sammlung in OneDrive speichern. Abbrechen: Die Sammlung aus OneDrive laden und lokale Karten ersetzen.")) {
+            await uploadOneDriveFile(account, JSON.stringify(cards), allowInteraction);
+            localStorage.removeItem(PENDING_SYNC_KEY);
+            driveAccount = account;
+            oneDriveNeedsReconnect = false;
+            oneDriveButton.textContent = "OneDrive abmelden";
+            setStorageStatus("In OneDrive gespeichert", "connected");
+            showToast("Lokale Sammlung wurde in OneDrive gespeichert.");
+            return;
+          }
+          cards = remoteCards;
+          saveCards(false);
+          render();
+        }
+        localStorage.removeItem(PENDING_SYNC_KEY);
+        driveAccount = account;
+        oneDriveNeedsReconnect = false;
+        oneDriveButton.textContent = "OneDrive abmelden";
+        setStorageStatus("In OneDrive gespeichert", "connected");
+        showToast("Sammlung mit OneDrive verbunden.");
+      }
+
+      async function connectOneDrive() {
+        if (MICROSOFT_CLIENT_ID === "HIER_CLIENT_ID_EINTRAGEN") {
+          showToast("Bitte zuerst die OneDrive-Einrichtung in der README abschließen.", true);
+          return;
+        }
+        if (!window.msal?.PublicClientApplication) {
+          setStorageStatus("OneDrive-Anmeldung nicht geladen", "error");
+          showToast("MSAL konnte nicht geladen werden. Prüfe die Internetverbindung.", true);
+          return;
+        }
+        try {
+          if (!msalClient) {
+            msalClient = new msal.PublicClientApplication({
+              auth: {
+                clientId: MICROSOFT_CLIENT_ID,
+                authority: "https://login.microsoftonline.com/consumers",
+                redirectUri: `${window.location.origin}${window.location.pathname}`
+              },
+              cache: { cacheLocation: "localStorage" }
+            });
+            await msalClient.initialize();
+          }
+          const account = driveAccount || msalClient.getAllAccounts()[0];
+          if (account) {
+            await loadOneDrive(account, true);
+          } else {
+            const result = await msalClient.loginPopup({ scopes: GRAPH_SCOPES });
+            await loadOneDrive(result.account, true);
+          }
+        } catch (error) {
+          console.error("OneDrive-Verbindung fehlgeschlagen.", error);
+          setStorageStatus("OneDrive-Verbindung fehlgeschlagen", "error");
+          showToast(`OneDrive-Verbindung fehlgeschlagen: ${error.message}`, true);
+        }
+      }
+
+      async function disconnectOneDrive() {
+        const account = driveAccount;
+        driveAccount = null;
+        oneDriveButton.textContent = "Mit OneDrive verbinden";
+        setStorageStatus("Nur lokal gespeichert", "local");
+        if (msalClient && account) {
+          try {
+            await msalClient.logoutPopup({ account });
+          } catch (error) {
+            console.error("Von Microsoft konnte nicht abgemeldet werden.", error);
+            showToast(`Abmelden fehlgeschlagen: ${error.message}`, true);
+          }
+        }
+      }
+
+      async function initializeOneDrive() {
+        if (MICROSOFT_CLIENT_ID === "HIER_CLIENT_ID_EINTRAGEN") return;
+        if (!window.msal?.PublicClientApplication) {
+          setStorageStatus("OneDrive-Anmeldung nicht geladen", "error");
+          return;
+        }
+        msalClient = new msal.PublicClientApplication({
+          auth: {
+            clientId: MICROSOFT_CLIENT_ID,
+            authority: "https://login.microsoftonline.com/consumers",
+            redirectUri: `${window.location.origin}${window.location.pathname}`
+          },
+          cache: { cacheLocation: "localStorage" }
+        });
+        await msalClient.initialize();
+        const account = msalClient.getAllAccounts()[0];
+        if (account) {
+          if (localStorage.getItem(PENDING_SYNC_KEY) === "true") {
+            setStorageStatus("Lokale Änderungen warten auf Synchronisierung", "error");
+            oneDriveButton.textContent = "OneDrive erneut verbinden";
+            return;
+          }
+          try {
+            await loadOneDrive(account);
+          } catch (error) {
+            console.error("OneDrive-Sammlung konnte nicht geladen werden.", error);
+            setStorageStatus("OneDrive-Anmeldung erforderlich", "error");
+          }
+        }
+      }
+
+      function fillConditionOptions() {
+        const conditionSelect = document.querySelector("#condition");
+        const filter = document.querySelector("#condition-filter");
+        conditionSelect.innerHTML = CONDITIONS.map(item =>
+          `<option value="${item.code}">${item.label}</option>`).join("");
+        filter.innerHTML = `<option value="">Alle Zustände</option>` + CONDITIONS.map(item =>
+          `<option value="${item.code}">${item.label}</option>`).join("");
+      }
+
+      function showToast(message, isError = false) {
+        toast.textContent = message;
+        toast.classList.toggle("error", isError);
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+
+      function render() {
+        const totalCards = cards.reduce((sum, card) => sum + card.quantity, 0);
+        const investment = cards.reduce((sum, card) => sum + card.price * card.quantity, 0);
+        document.querySelector("#kpi-cards").textContent = totalCards.toLocaleString("de-DE");
+        document.querySelector("#kpi-items").textContent = cards.length.toLocaleString("de-DE");
+        document.querySelector("#kpi-investment").textContent = money.format(investment);
+        document.querySelector("#kpi-average").textContent = money.format(totalCards ? investment / totalCards : 0);
+
+        const query = document.querySelector("#search").value.trim().toLocaleLowerCase("de");
+        const conditionFilter = document.querySelector("#condition-filter").value;
+        const visible = cards.filter(card => {
+          const matchesQuery = !query || [card.name, card.set, card.number, card.notes, byCode.get(card.condition).label]
+            .some(value => value.toLocaleLowerCase("de").includes(query));
+          return matchesQuery && (!conditionFilter || card.condition === conditionFilter);
+        }).sort(compareCards);
+
+        document.querySelector("#visible-count").textContent =
+          `${visible.length} ${visible.length === 1 ? "Eintrag" : "Einträge"}${visible.length !== cards.length ? ` von ${cards.length}` : ""}`;
+        body.innerHTML = visible.map(card => {
+          const condition = byCode.get(card.condition);
+          return `<tr>
+            <td><div class="card-name">${escapeHtml(card.name)}</div></td>
+            <td><div>${escapeHtml(card.set || "—")}</div>${card.number ? `<div class="subtext">Nr. ${escapeHtml(card.number)}</div>` : ""}</td>
+            <td><span class="condition-pill" style="--condition-color:${condition.color}">${condition.code}</span></td>
+            <td class="num">${money.format(card.price)}</td>
+            <td class="num">${card.quantity.toLocaleString("de-DE")}</td>
+            <td class="num total-cell">${money.format(card.price * card.quantity)}</td>
+            <td class="notes-cell" title="${escapeHtml(card.notes)}">${escapeHtml(card.notes || "—")}</td>
+            <td class="actions-cell"><button class="button icon" type="button" data-delete="${escapeHtml(card.id)}" aria-label="${escapeHtml(card.name)} entfernen" title="Eintrag entfernen">×</button></td>
+          </tr>`;
+        }).join("");
+        emptyState.hidden = visible.length > 0;
+        renderBreakdown(totalCards, investment);
+      }
+
+      function compareCards(a, b) {
+        const direction = sort.direction === "asc" ? 1 : -1;
+        let result;
+        if (sort.key === "createdAt") result = a.createdAt - b.createdAt;
+        else if (["price", "quantity", "total"].includes(sort.key)) {
+          const value = card => sort.key === "total" ? card.price * card.quantity : card[sort.key];
+          result = value(a) - value(b);
+        } else if (sort.key === "condition") {
+          result = CONDITIONS.findIndex(item => item.code === a.condition) - CONDITIONS.findIndex(item => item.code === b.condition);
+        } else if (sort.key === "set") {
+          result = `${a.set} ${a.number}`.localeCompare(`${b.set} ${b.number}`, "de", { sensitivity: "base" });
+        } else {
+          result = a.name.localeCompare(b.name, "de", { sensitivity: "base" });
+        }
+        return result * direction;
+      }
+
+      function renderBreakdown(totalCards, totalValue) {
+        const container = document.querySelector("#condition-breakdown");
+        if (!cards.length) {
+          container.innerHTML = `<div class="dashboard-empty">Deine Zustandsverteilung erscheint hier, sobald du Karten erfasst.</div>`;
+          return;
+        }
+        const stats = CONDITIONS.map(condition => {
+          const matching = cards.filter(card => card.condition === condition.code);
+          const quantity = matching.reduce((sum, card) => sum + card.quantity, 0);
+          const value = matching.reduce((sum, card) => sum + card.price * card.quantity, 0);
+          return { ...condition, quantity, value };
+        });
+        const maxQuantity = Math.max(...stats.map(item => item.quantity), 1);
+        const maxValue = Math.max(...stats.map(item => item.value), 1);
+        container.innerHTML = stats.filter(item => item.quantity > 0).map(item => {
+          const quantityShare = totalCards ? item.quantity / totalCards * 100 : 0;
+          const valueShare = totalValue ? item.value / totalValue * 100 : 0;
+          return `<div class="condition-row">
+            <div class="condition-top">
+              <div class="condition-name"><span class="condition-pill" style="--condition-color:${item.color}">${item.code}</span>${item.label.replace(` (${item.code})`, "")}</div>
+              <div class="condition-meta">${quantityShare.toLocaleString("de-DE", { maximumFractionDigits: 1 })}% Stk. · ${valueShare.toLocaleString("de-DE", { maximumFractionDigits: 1 })}% Wert</div>
+            </div>
+            <div class="metric-line"><span>Stück</span><div class="bar-track"><div class="bar" style="--bar-color:${item.color};width:${item.quantity / maxQuantity * 100}%"></div></div><span class="metric-value">${item.quantity.toLocaleString("de-DE")}</span></div>
+            <div class="metric-line"><span>Wert</span><div class="bar-track"><div class="bar" style="--bar-color:${item.color};width:${item.value / maxValue * 100}%"></div></div><span class="metric-value">${money.format(item.value)}</span></div>
+          </div>`;
+        }).join("");
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        const priceInput = String(data.get("price") || "").trim().replace(",", ".");
+        const price = priceInput === "" ? 0 : Number(priceInput);
+        const quantity = Number(data.get("quantity"));
+        if (!Number.isFinite(price) || price < 0 || !Number.isInteger(quantity) || quantity < 1) {
+          showToast("Bitte Preis und Menge gültig eingeben.", true);
+          return;
+        }
+        const name = String(data.get("name")).trim();
+        if (!name) {
+          document.querySelector("#name").focus();
+          return;
+        }
+        cards.unshift({
+          id: crypto.randomUUID(),
+          name,
+          set: String(data.get("set") || "").trim(),
+          number: String(data.get("number") || "").trim(),
+          condition: String(data.get("condition")),
+          price,
+          quantity,
+          notes: String(data.get("notes") || "").trim(),
+          createdAt: Date.now()
+        });
+        saveCards();
+        form.reset();
+        document.querySelector("#quantity").value = "1";
+        render();
+        document.querySelector("#name").focus();
+        showToast("Karte wurde hinzugefügt.");
+      });
+
+      body.addEventListener("click", event => {
+        const button = event.target.closest("[data-delete]");
+        if (!button) return;
+        const card = cards.find(item => item.id === button.dataset.delete);
+        if (!card || !confirm(`„${card.name}“ aus der Sammlung entfernen?`)) return;
+        cards = cards.filter(item => item.id !== card.id);
+        saveCards();
+        render();
+        showToast("Eintrag wurde entfernt.");
+      });
+
+      document.querySelectorAll("[data-sort]").forEach(button => {
+        button.addEventListener("click", () => {
+          const key = button.dataset.sort;
+          sort = { key, direction: sort.key === key && sort.direction === "asc" ? "desc" : "asc" };
+          render();
+        });
+      });
+      document.querySelector("#search").addEventListener("input", render);
+      document.querySelector("#condition-filter").addEventListener("change", render);
+
+      function exportJson() {
+        download(`kartenarchiv-${dateStamp()}.json`, JSON.stringify(cards, null, 2), "application/json;charset=utf-8");
+      }
+      function exportCsv() {
+        const headers = ["id", "name", "set", "number", "condition", "price", "quantity", "notes", "createdAt"];
+        const quote = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+        const lines = [headers.join(","), ...cards.map(card => headers.map(header => quote(card[header])).join(","))];
+        download(`kartenarchiv-${dateStamp()}.csv`, "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
+      }
+      function dateStamp() {
+        return new Date().toISOString().slice(0, 10);
+      }
+      function download(filename, contents, type) {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([contents], { type }));
+        link.download = filename;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+      document.querySelector("#export-json-button").addEventListener("click", exportJson);
+      document.querySelector("#export-csv-button").addEventListener("click", exportCsv);
+      oneDriveButton.addEventListener("click", () => {
+        if (driveAccount && !oneDriveNeedsReconnect) disconnectOneDrive();
+        else connectOneDrive();
+      });
+      document.querySelector("#import-button").addEventListener("click", () => document.querySelector("#file-input").click());
+      document.querySelector("#file-input").addEventListener("change", async event => {
+        const file = event.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const imported = file.name.toLowerCase().endsWith(".csv") ? parseCsv(text) : JSON.parse(text);
+          if (!Array.isArray(imported) || !imported.every(isValidCard)) {
+            throw new Error("Datei enthält keine gültige Kartenarchiv-JSON- oder CSV-Struktur.");
+          }
+          const existingIds = new Set(cards.map(card => card.id));
+          const importedIds = new Set(existingIds);
+          const additions = imported.map(card => {
+            const copy = importedIds.has(card.id) ? { ...card, id: crypto.randomUUID() } : card;
+            importedIds.add(copy.id);
+            return copy;
+          });
+          cards = [...additions, ...cards];
+          saveCards();
+          render();
+          showToast(`${additions.length} ${additions.length === 1 ? "Eintrag importiert" : "Einträge importiert"}.`);
+        } catch (error) {
+          console.error("Import fehlgeschlagen.", error);
+          showToast(`Import fehlgeschlagen: ${error.message}`, true);
+        } finally {
+          event.target.value = "";
+        }
+      });
+
+      function parseCsv(text) {
+        const rows = [];
+        let row = [], cell = "", quoted = false;
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          if (quoted) {
+            if (char === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+            else if (char === '"') quoted = false;
+            else cell += char;
+          } else if (char === '"' && cell === "") quoted = true;
+          else if (char === ",") { row.push(cell); cell = ""; }
+          else if (char === "\n" || char === "\r") {
+            if (char === "\r" && text[i + 1] === "\n") i++;
+            row.push(cell); rows.push(row); row = []; cell = "";
+          } else cell += char;
+        }
+        if (quoted) throw new Error("CSV enthält ein nicht geschlossenes Anführungszeichen.");
+        if (cell || row.length) { row.push(cell); rows.push(row); }
+        if (rows.length < 2) throw new Error("CSV ist leer oder enthält keine Datenzeilen.");
+        const headers = rows.shift().map(header => header.trim().replace(/^\uFEFF/, ""));
+        const required = ["id", "name", "set", "number", "condition", "price", "quantity", "notes", "createdAt"];
+        if (!required.every(header => headers.includes(header))) {
+          throw new Error(`CSV benötigt die Spalten: ${required.join(", ")}.`);
+        }
+        return rows.filter(values => values.some(value => value !== "")).map(values => {
+          const record = Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ""]));
+          return { ...record, price: Number(record.price), quantity: Number(record.quantity), createdAt: Number(record.createdAt) };
+        });
+      }
+
+      fillConditionOptions();
+      render();
+      initializeOneDrive().catch(error => {
+        console.error("OneDrive konnte nicht initialisiert werden.", error);
+        setStorageStatus("OneDrive konnte nicht initialisiert werden", "error");
+      });
+    })();
+  </script>
+</body>
+</html>
