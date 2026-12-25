@@ -54,7 +54,7 @@
     .button.small { min-height: 34px; padding: 0 11px; font-size: 12px; }
     .button.icon { width: 34px; min-height: 34px; padding: 0; color: #84909a; }
     .button.icon:hover { color: var(--accent); border-color: #efc6bf; background: var(--soft-red); }
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 17px; }
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 13px; margin-bottom: 17px; }
     .kpi, .panel, .entry-panel {
       border: 1px solid var(--line); border-radius: 13px; background: var(--paper); box-shadow: var(--shadow);
     }
@@ -79,7 +79,7 @@
     .submit-button { white-space: nowrap; height: 38px; }
     .form-actions { display: flex; gap: 7px; }
     .form-actions .button { white-space: nowrap; }
-    .content-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(330px, .9fr); gap: 18px; align-items: start; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
     .panel { padding: 18px; min-width: 0; }
     .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
     .panel-title h2 { font-size: 16px; }
@@ -109,6 +109,7 @@
     .empty-icon { margin-bottom: 8px; font-size: 27px; }
     .empty-state strong { display: block; margin-bottom: 3px; color: var(--ink); font-size: 13px; }
     .dashboard .panel-title { margin-bottom: 5px; }
+    .dashboard h3 { margin: 20px 0 8px; font-size: 13px; }
     .dashboard-copy { margin: 0 0 15px; color: var(--muted); font-size: 11px; }
     .condition-row { padding: 12px 0; border-top: 1px solid #eef0f2; }
     .condition-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -120,6 +121,43 @@
     .bar { height: 100%; min-width: 0; border-radius: inherit; background: var(--bar-color, #d84a36); transition: width .2s ease; }
     .metric-value { color: #515d68; text-align: right; font-variant-numeric: tabular-nums; }
     .dashboard-empty { padding: 29px 5px 13px; text-align: center; color: var(--muted); font-size: 12px; }
+    .sales-summary { padding: 12px 0; border-top: 1px solid #eef0f2; }
+    .sales-summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 12px; }
+    .sales-summary-row span:first-child { color: var(--muted); }
+    .sales-summary-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+    .top-profit { margin-top: 10px; padding: 12px; border-radius: 9px; background: #f5f8f6; }
+    .top-profit-label { color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .profit-rankings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+    .profit-rankings h4 { margin: 0 0 6px; color: #596572; font-size: 11px; }
+    .profit-ranking-list { margin: 0; padding: 0; list-style: none; }
+    .profit-rank-item { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 7px 0; border-top: 1px solid #e8eeea; }
+    .rank-number { color: var(--muted); font-size: 10px; }
+    .profit-rank-card { min-width: 0; overflow: hidden; font-size: 11px; font-weight: 680; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-figure { text-align: right; white-space: nowrap; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .profit-method { margin: 8px 0 0; color: var(--muted); font-size: 10px; }
+    dialog { width: min(600px, calc(100% - 32px)); max-height: 85vh; overflow-y: auto; padding: 22px; border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 20px 60px #17212b33; }
+    dialog::backdrop { background: #17212b66; }
+    dialog h2 { margin-bottom: 5px; }
+    .sale-card-name { margin-bottom: 16px; color: var(--muted); font-size: 12px; }
+    .sale-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sale-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .sale-history { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .sale-history h3, .all-sales h3 { margin: 0 0 8px; font-size: 13px; }
+    .sale-history-summary { margin-bottom: 10px; color: var(--muted); font-size: 11px; }
+    .sale-history-list { display: grid; gap: 8px; }
+    .sale-history-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border: 1px solid #eef0f2; border-radius: 8px; }
+    .sale-history-details { min-width: 0; font-size: 11px; }
+    .sale-history-details strong { display: block; font-size: 12px; }
+    .sale-history-actions { display: flex; flex-shrink: 0; gap: 5px; }
+    .sale-history-actions .button { min-height: 30px; padding: 0 8px; font-size: 11px; }
+    .all-sales { margin-top: 20px; }
+    .sales-table-wrap { overflow-x: auto; margin: 0 -4px; }
+    .sales-table { min-width: 520px; }
+    .sales-table td { padding: 8px 7px; font-size: 11px; }
+    .sales-table th { padding: 8px 7px; }
+    .sales-table td:first-child, .sales-table th:first-child { padding-left: 4px; }
+    .sales-table td:last-child, .sales-table th:last-child { padding-right: 4px; }
+    .sales-table .button { min-height: 29px; padding: 0 8px; font-size: 11px; }
     .footnote { margin: 12px 0 0; color: #929ba3; font-size: 10px; }
     .toast { position: fixed; right: 24px; bottom: 24px; z-index: 20; padding: 11px 15px; border-radius: 9px; background: #24313d; color: white; box-shadow: 0 8px 24px #17212b2b; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; }
     .toast.show { opacity: 1; transform: translateY(0); }
@@ -129,8 +167,7 @@
       .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .form-actions { grid-column: 4; }
       .content-grid { grid-template-columns: 1fr; }
-      .dashboard { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
-      .dashboard .panel-title, .dashboard-copy { grid-column: 1 / -1; }
+      .dashboard { display: block; }
     }
     @media (max-width: 700px) {
       .page { width: min(100% - 28px, 560px); padding-top: 17px; }
@@ -149,6 +186,7 @@
       .hint { display: none; }
       .panel { padding: 15px 12px; }
       .filters { grid-template-columns: 1fr; }
+      .profit-rankings { grid-template-columns: 1fr; gap: 12px; }
       .table-scroll { margin: 0 -12px; }
       th:first-child, td:first-child { padding-left: 12px; }
       th:last-child, td:last-child { padding-right: 12px; }
@@ -179,6 +217,7 @@
       <article class="kpi"><div class="kpi-label">Verschiedene Einträge</div><div class="kpi-value" id="kpi-items">0</div></article>
       <article class="kpi"><div class="kpi-label">Gesamtinvestition</div><div class="kpi-value accent" id="kpi-investment">0,00 €</div></article>
       <article class="kpi"><div class="kpi-label">Ø Einkaufspreis pro Karte</div><div class="kpi-value" id="kpi-average">0,00 €</div></article>
+      <article class="kpi"><div class="kpi-label">Realisierter Gewinn</div><div class="kpi-value" id="kpi-profit">0,00 €</div></article>
     </section>
 
     <section class="entry-panel" aria-labelledby="entry-heading">
@@ -222,7 +261,7 @@
                 <th class="num"><button type="button" data-sort="quantity">Menge</button></th>
                 <th class="num"><button type="button" data-sort="total">Gesamtwert</button></th>
                 <th>Notizen</th>
-                <th colspan="2" aria-label="Aktionen"></th>
+                <th colspan="3" aria-label="Aktionen"></th>
               </tr>
             </thead>
             <tbody id="collection-body"></tbody>
@@ -236,13 +275,36 @@
       </section>
 
       <section class="panel dashboard" aria-labelledby="dashboard-heading">
-        <div class="panel-title"><h2 id="dashboard-heading">Zustandsanalyse</h2></div>
-        <p class="dashboard-copy">Stückzahl, investierter Gesamtwert und deren Anteil je Zustand.</p>
+        <div class="panel-title"><h2 id="dashboard-heading">Auswertung</h2></div>
+        <p class="dashboard-copy">Sammlungswert nach Zustand und Ergebnisse deiner Verkäufe.</p>
         <div id="condition-breakdown"></div>
+        <div id="sales-analysis"></div>
+        <div id="all-sales"></div>
         <p class="footnote">Anteile zeigen den Anteil an Stückzahl bzw. Gesamtinvestition.</p>
       </section>
     </div>
   </main>
+  <dialog id="sale-dialog" aria-labelledby="sale-heading">
+    <form id="sale-form">
+      <h2 id="sale-heading">Karte verkaufen</h2>
+      <p class="sale-card-name" id="sale-card-name"></p>
+      <div class="sale-fields">
+        <div class="field"><label for="sale-quantity">Verkaufsmenge</label><input id="sale-quantity" name="quantity" type="number" min="1" step="1" value="1" required></div>
+        <div class="field"><label for="sale-price">Verkaufspreis / Stk. (€)</label><input id="sale-price" name="price" type="text" inputmode="decimal" placeholder="0,00" required></div>
+        <div class="field"><label for="sale-date">Verkaufszeitpunkt</label><input id="sale-date" name="soldAt" type="datetime-local" required></div>
+      </div>
+      <div class="sale-actions">
+        <button class="button" id="cancel-sale-edit-button" type="button" hidden>Bearbeitung abbrechen</button>
+        <button class="button" id="cancel-sale-button" type="button">Schließen</button>
+        <button class="button primary" id="save-sale-button" type="submit">Verkauf speichern</button>
+      </div>
+    </form>
+    <section class="sale-history" aria-labelledby="sale-history-heading">
+      <h3 id="sale-history-heading">Verkaufshistorie</h3>
+      <div class="sale-history-summary" id="sale-history-summary"></div>
+      <div class="sale-history-list" id="sale-history-list"></div>
+    </section>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js"></script>
@@ -267,6 +329,8 @@
       ];
       const byCode = new Map(CONDITIONS.map(item => [item.code, item]));
       const money = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+      const saleDate = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
+      const percent = new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
       const form = document.querySelector("#card-form");
       const body = document.querySelector("#collection-body");
       const emptyState = document.querySelector("#empty-state");
@@ -275,11 +339,17 @@
       const storageStatus = document.querySelector("#storage-status");
       const oneDriveButton = document.querySelector("#onedrive-button");
       const cancelEditButton = document.querySelector("#cancel-edit-button");
+      const saleDialog = document.querySelector("#sale-dialog");
+      const saleForm = document.querySelector("#sale-form");
+      const saveSaleButton = document.querySelector("#save-sale-button");
+      const cancelSaleEditButton = document.querySelector("#cancel-sale-edit-button");
       const formHeading = document.querySelector("#entry-heading");
       const submitButton = form.querySelector('[type="submit"]');
       let toastTimer;
       let cards = loadCards();
       let editingCardId = null;
+      let sellingCardId = null;
+      let editingSaleIndex = null;
       let sort = { key: "createdAt", direction: "desc" };
       let msalClient = null;
       let driveAccount = null;
@@ -307,8 +377,14 @@
         return card && typeof card.id === "string" && typeof card.name === "string" &&
           typeof card.set === "string" && typeof card.number === "string" &&
           byCode.has(card.condition) && Number.isFinite(card.price) && card.price >= 0 &&
-          Number.isInteger(card.quantity) && card.quantity > 0 &&
-          typeof card.notes === "string" && Number.isFinite(card.createdAt);
+          Number.isInteger(card.quantity) && card.quantity >= 0 &&
+          typeof card.notes === "string" && Number.isFinite(card.createdAt) &&
+          (!("sales" in card) || (Array.isArray(card.sales) && card.sales.every(sale =>
+            sale && Number.isInteger(sale.quantity) && sale.quantity > 0 &&
+            Number.isFinite(sale.unitPrice) && sale.unitPrice >= 0 &&
+            (!("unitCost" in sale) || (Number.isFinite(sale.unitCost) && sale.unitCost >= 0)) &&
+            Number.isFinite(sale.soldAt)))) &&
+          (card.quantity > 0 || (Array.isArray(card.sales) && card.sales.length > 0));
       }
 
       function saveCards(syncToOneDrive = true) {
@@ -317,12 +393,13 @@
         } catch (error) {
           console.error("Sammlung konnte nicht lokal gespeichert werden.", error);
           showToast("Speichern fehlgeschlagen. Prüfe den verfügbaren Speicher.", true);
-          return;
+          return false;
         }
         if (syncToOneDrive && driveAccount) {
           localStorage.setItem(PENDING_SYNC_KEY, "true");
           queueOneDriveSave(driveAccount, JSON.stringify(cards));
         }
+        return true;
       }
 
       function setStorageStatus(message, state) {
@@ -523,6 +600,10 @@
         document.querySelector("#kpi-items").textContent = cards.length.toLocaleString("de-DE");
         document.querySelector("#kpi-investment").textContent = money.format(investment);
         document.querySelector("#kpi-average").textContent = money.format(totalCards ? investment / totalCards : 0);
+        const allSales = cards.flatMap(card => (card.sales || []).map((sale, saleIndex) => ({ ...sale, card, saleIndex })));
+        const realizedProfit = allSales.reduce((sum, sale) =>
+          sum + (sale.unitPrice - (sale.unitCost ?? sale.card.price)) * sale.quantity, 0);
+        document.querySelector("#kpi-profit").textContent = money.format(realizedProfit);
 
         const query = document.querySelector("#search").value.trim().toLocaleLowerCase("de");
         const conditionFilter = document.querySelector("#condition-filter").value;
@@ -537,19 +618,21 @@
         body.innerHTML = visible.map(card => {
           const condition = byCode.get(card.condition);
           return `<tr>
-            <td><div class="card-name">${escapeHtml(card.name)}</div></td>
+            <td><div class="card-name">${escapeHtml(card.name)}</div><div class="subtext">Angelegt am ${escapeHtml(saleDate.format(card.createdAt))}</div></td>
             <td><div>${escapeHtml(card.set || "—")}</div>${card.number ? `<div class="subtext">Nr. ${escapeHtml(card.number)}</div>` : ""}</td>
             <td><span class="condition-pill" style="--condition-color:${condition.color}">${condition.code}</span></td>
             <td class="num">${money.format(card.price)}</td>
             <td class="num">${card.quantity.toLocaleString("de-DE")}</td>
             <td class="num total-cell">${money.format(card.price * card.quantity)}</td>
             <td class="notes-cell" title="${escapeHtml(card.notes)}">${escapeHtml(card.notes || "—")}</td>
+            <td class="actions-cell"><button class="button icon" type="button" data-sell="${escapeHtml(card.id)}" aria-label="${escapeHtml(card.name)} verkaufen" title="Karte verkaufen / Historie anzeigen">€</button></td>
             <td class="actions-cell"><button class="button icon" type="button" data-edit="${escapeHtml(card.id)}" aria-label="${escapeHtml(card.name)} bearbeiten" title="Eintrag bearbeiten">✎</button></td>
             <td class="actions-cell"><button class="button icon" type="button" data-delete="${escapeHtml(card.id)}" aria-label="${escapeHtml(card.name)} entfernen" title="Eintrag entfernen">×</button></td>
           </tr>`;
         }).join("");
         emptyState.hidden = visible.length > 0;
         renderBreakdown(totalCards, investment);
+        renderSalesAnalysis(allSales);
       }
 
       function compareCards(a, b) {
@@ -571,7 +654,7 @@
 
       function renderBreakdown(totalCards, totalValue) {
         const container = document.querySelector("#condition-breakdown");
-        if (!cards.length) {
+        if (!totalCards) {
           container.innerHTML = `<div class="dashboard-empty">Deine Zustandsverteilung erscheint hier, sobald du Karten erfasst.</div>`;
           return;
         }
@@ -595,6 +678,76 @@
             <div class="metric-line"><span>Wert</span><div class="bar-track"><div class="bar" style="--bar-color:${item.color};width:${item.value / maxValue * 100}%"></div></div><span class="metric-value">${money.format(item.value)}</span></div>
           </div>`;
         }).join("");
+      }
+
+      function renderSalesAnalysis(sales) {
+        const container = document.querySelector("#sales-analysis");
+        const allSalesContainer = document.querySelector("#all-sales");
+        const quantity = sales.reduce((sum, sale) => sum + sale.quantity, 0);
+        const revenue = sales.reduce((sum, sale) => sum + sale.unitPrice * sale.quantity, 0);
+        const profitFor = sale => (sale.unitPrice - (sale.unitCost ?? sale.card.price)) * sale.quantity;
+        const profits = new Map();
+        sales.forEach(sale => {
+          const current = profits.get(sale.card.id) || { card: sale.card, profit: 0, investment: 0 };
+          current.profit += profitFor(sale);
+          current.investment += (sale.unitCost ?? sale.card.price) * sale.quantity;
+          profits.set(sale.card.id, current);
+        });
+        const absoluteRank = [...profits.values()].sort((a, b) => b.profit - a.profit).slice(0, 5);
+        const percentageRank = [...profits.values()]
+          .filter(item => item.investment > 0)
+          .sort((a, b) => b.profit / b.investment - a.profit / a.investment)
+          .slice(0, 5);
+        const rankingList = (items, mode) => items.length
+          ? `<ol class="profit-ranking-list">${items.map((item, index) => {
+            const roi = item.investment > 0 ? item.profit / item.investment : null;
+            const cardName = `${item.card.name}${item.card.set ? ` · ${item.card.set}` : ""}`;
+            const figure = mode === "absolute"
+              ? money.format(item.profit)
+              : percent.format(roi);
+            return `<li class="profit-rank-item">
+              <span class="rank-number">${index + 1}.</span>
+              <span class="profit-rank-card" title="${escapeHtml(cardName)}">${escapeHtml(cardName)}</span>
+              <strong class="rank-figure">${figure}</strong>
+            </li>`;
+          }).join("")}</ol>`
+          : `<div class="dashboard-empty">Keine berechenbaren Renditen.</div>`;
+        if (!sales.length) {
+          container.innerHTML = `<h3>Verkäufe</h3><div class="dashboard-empty">Deine Verkaufsübersicht erscheint hier, sobald du eine Karte verkauft hast.</div>`;
+          allSalesContainer.innerHTML = `<section class="all-sales"><h3>Alle Verkäufe</h3><div class="dashboard-empty">Noch keine Verkäufe erfasst.</div></section>`;
+          return;
+        }
+        container.innerHTML = `<h3>Verkäufe</h3>
+          <div class="sales-summary">
+            <div class="sales-summary-row"><span>Verkaufte Karten</span><strong>${quantity.toLocaleString("de-DE")}</strong></div>
+            <div class="sales-summary-row"><span>Verkaufserlös</span><strong>${money.format(revenue)}</strong></div>
+            <div class="sales-summary-row"><span>Realisierter Gewinn</span><strong>${money.format(sales.reduce((sum, sale) => sum + profitFor(sale), 0))}</strong></div>
+          </div>
+          <div class="top-profit">
+            <div class="top-profit-label">Top 5 nach Gewinn</div>
+            <div class="profit-rankings">
+              <section><h4>Absolut</h4>${rankingList(absoluteRank, "absolute")}</section>
+              <section><h4>Prozentual</h4>${rankingList(percentageRank, "percentage")}</section>
+            </div>
+            <p class="profit-method">Prozentualer Gewinn = Gewinn ÷ Einkaufskosten der verkauften Stücke. Bei 0 € Einkaufskosten ist keine Rendite berechenbar.</p>
+          </div>`;
+        allSalesContainer.innerHTML = `<section class="all-sales" aria-labelledby="all-sales-heading">
+          <h3 id="all-sales-heading">Alle Verkäufe</h3>
+          <div class="sales-table-wrap">
+            <table class="sales-table">
+              <thead><tr><th>Zeitpunkt</th><th>Karte</th><th class="num">Menge</th><th class="num">Preis/Stk.</th><th class="num">Erlös</th><th class="num">Gewinn</th><th></th></tr></thead>
+              <tbody>${[...sales].sort((a, b) => b.soldAt - a.soldAt).map(sale => `<tr>
+                <td>${escapeHtml(saleDate.format(sale.soldAt))}</td>
+                <td><strong>${escapeHtml(sale.card.name)}</strong>${sale.card.set ? `<div class="subtext">${escapeHtml(sale.card.set)}</div>` : ""}</td>
+                <td class="num">${sale.quantity}</td>
+                <td class="num">${money.format(sale.unitPrice)}</td>
+                <td class="num">${money.format(sale.quantity * sale.unitPrice)}</td>
+                <td class="num">${money.format(profitFor(sale))}</td>
+                <td><button class="button" type="button" data-edit-sale-card="${escapeHtml(sale.card.id)}" data-edit-sale-index="${sale.saleIndex}">Bearbeiten</button></td>
+              </tr>`).join("")}</tbody>
+            </table>
+          </div>
+        </section>`;
       }
 
       form.addEventListener("submit", event => {
@@ -631,7 +784,7 @@
           }
           Object.assign(card, cardData);
         } else {
-          cards.unshift({ id: crypto.randomUUID(), ...cardData, createdAt: Date.now() });
+          cards.unshift({ id: crypto.randomUUID(), ...cardData, quantity, sales: [], createdAt: Date.now() });
         }
         const wasEditing = Boolean(editingCardId);
         saveCards();
@@ -642,6 +795,16 @@
       });
 
       body.addEventListener("click", event => {
+        const sellButton = event.target.closest("[data-sell]");
+        if (sellButton) {
+          const card = cards.find(item => item.id === sellButton.dataset.sell);
+          if (!card) return;
+          sellingCardId = card.id;
+          configureSaleForm(card);
+          if (!saleDialog.open) saleDialog.showModal();
+          if (card.quantity > 0) document.querySelector("#sale-quantity").focus();
+          return;
+        }
         const editButton = event.target.closest("[data-edit]");
         if (editButton) {
           const card = cards.find(item => item.id === editButton.dataset.edit);
@@ -660,12 +823,184 @@
         const deleteButton = event.target.closest("[data-delete]");
         if (!deleteButton) return;
         const card = cards.find(item => item.id === deleteButton.dataset.delete);
-        if (!card || !confirm(`„${card.name}“ aus der Sammlung entfernen?`)) return;
+        const saleCount = card?.sales?.length || 0;
+        const deleteMessage = saleCount
+          ? `„${card.name}“ und ${saleCount} gespeicherte ${saleCount === 1 ? "Verkauf" : "Verkäufe"} aus Sammlung und Auswertung entfernen?`
+          : `„${card?.name}“ aus der Sammlung entfernen?`;
+        if (!card || !confirm(deleteMessage)) return;
         cards = cards.filter(item => item.id !== card.id);
         if (editingCardId === card.id) resetForm();
         saveCards();
         render();
         showToast("Eintrag wurde entfernt.");
+      });
+
+      function configureSaleForm(card, saleIndex = null) {
+        editingSaleIndex = saleIndex;
+        const sale = saleIndex === null ? null : card.sales[saleIndex];
+        const quantityInput = saleForm.elements.quantity;
+        const priceInput = saleForm.elements.price;
+        const dateInput = saleForm.elements.soldAt;
+        const available = card.quantity + (sale?.quantity || 0);
+        document.querySelector("#sale-card-name").textContent =
+          `${card.name}${card.set ? ` · ${card.set}` : ""} — ${card.quantity} verfügbar`;
+        quantityInput.max = String(available);
+        quantityInput.value = String(sale?.quantity ?? 1);
+        priceInput.value = sale ? String(sale.unitPrice).replace(".", ",") : "";
+        dateInput.value = toLocalDateTimeInput(sale?.soldAt ?? Date.now());
+        quantityInput.disabled = !sale && card.quantity === 0;
+        priceInput.disabled = !sale && card.quantity === 0;
+        dateInput.disabled = !sale && card.quantity === 0;
+        saveSaleButton.disabled = !sale && card.quantity === 0;
+        saveSaleButton.textContent = sale ? "Änderungen speichern" : "Verkauf speichern";
+        cancelSaleEditButton.hidden = !sale;
+        document.querySelector("#sale-heading").textContent = sale ? "Verkauf korrigieren" : "Karte verkaufen";
+        renderSaleHistory(card);
+      }
+
+      function renderSaleHistory(card) {
+        const sales = card.sales || [];
+        const soldQuantity = sales.reduce((sum, sale) => sum + sale.quantity, 0);
+        const revenue = sales.reduce((sum, sale) => sum + sale.quantity * sale.unitPrice, 0);
+        const profit = sales.reduce((sum, sale) =>
+          sum + sale.quantity * (sale.unitPrice - (sale.unitCost ?? card.price)), 0);
+        document.querySelector("#sale-history-summary").textContent =
+          `${soldQuantity} verkauft · Erlös ${money.format(revenue)} · Gewinn ${money.format(profit)}`;
+        document.querySelector("#sale-history-list").innerHTML = sales.length
+          ? sales.map((sale, index) => {
+            const saleProfit = sale.quantity * (sale.unitPrice - (sale.unitCost ?? card.price));
+            return `<div class="sale-history-item">
+              <div class="sale-history-details">
+                <strong>${escapeHtml(saleDate.format(sale.soldAt))}</strong>
+                ${sale.quantity} Stk. × ${money.format(sale.unitPrice)} = ${money.format(sale.quantity * sale.unitPrice)} · Gewinn ${money.format(saleProfit)}
+              </div>
+              <div class="sale-history-actions">
+                <button class="button" type="button" data-edit-history-sale="${index}">Bearbeiten</button>
+                <button class="button" type="button" data-delete-history-sale="${index}">Löschen</button>
+              </div>
+            </div>`;
+          }).join("")
+          : `<div class="dashboard-empty">Für diese Karte gibt es noch keine Verkäufe.</div>`;
+      }
+
+      function toLocalDateTimeInput(timestamp) {
+        const date = new Date(timestamp);
+        return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      }
+
+      saleForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const card = cards.find(item => item.id === sellingCardId);
+        if (!card) {
+          saleDialog.close();
+          showToast("Der Eintrag konnte nicht gefunden werden.", true);
+          return;
+        }
+        const quantity = Number(saleForm.elements.quantity.value);
+        const priceInput = saleForm.elements.price.value.trim().replace(",", ".");
+        const price = Number(priceInput);
+        const soldAt = new Date(saleForm.elements.soldAt.value).getTime();
+        const previousQuantity = card.quantity;
+        card.sales = card.sales || [];
+        if (!Number.isInteger(quantity) || quantity < 1 || !Number.isFinite(price) || price < 0 ||
+            !Number.isFinite(soldAt)) {
+          showToast("Bitte Verkaufsmenge, Preis und Zeitpunkt gültig eingeben.", true);
+          return;
+        }
+        if (editingSaleIndex === null) {
+          if (quantity > card.quantity) {
+            showToast("Die Verkaufsmenge ist größer als der verfügbare Bestand.", true);
+            return;
+          }
+          card.quantity -= quantity;
+          card.sales.push({ quantity, unitPrice: price, unitCost: card.price, soldAt });
+          if (!saveCards()) {
+            card.quantity = previousQuantity;
+            card.sales.pop();
+            return;
+          }
+          render();
+          configureSaleForm(card);
+          showToast("Verkauf wurde gespeichert.");
+          return;
+        }
+
+        const sale = card.sales[editingSaleIndex];
+        if (!sale) {
+          configureSaleForm(card);
+          showToast("Der Verkauf konnte nicht gefunden werden.", true);
+          return;
+        }
+        if (quantity > card.quantity + sale.quantity) {
+          showToast("Die korrigierte Verkaufsmenge übersteigt den verfügbaren Bestand.", true);
+          return;
+        }
+        const previousSale = { ...sale };
+        card.quantity += sale.quantity - quantity;
+        Object.assign(sale, {
+          quantity,
+          unitPrice: price,
+          unitCost: sale.unitCost ?? card.price,
+          soldAt
+        });
+        if (!saveCards()) {
+          card.quantity = previousQuantity;
+          Object.assign(sale, previousSale);
+          return;
+        }
+        render();
+        configureSaleForm(card);
+        showToast("Verkauf wurde korrigiert.");
+      });
+
+      document.querySelector("#sale-history-list").addEventListener("click", event => {
+        const card = cards.find(item => item.id === sellingCardId);
+        if (!card) return;
+        const editButton = event.target.closest("[data-edit-history-sale]");
+        if (editButton) {
+          configureSaleForm(card, Number(editButton.dataset.editHistorySale));
+          document.querySelector("#sale-quantity").focus();
+          return;
+        }
+        const deleteButton = event.target.closest("[data-delete-history-sale]");
+        if (!deleteButton) return;
+        const saleIndex = Number(deleteButton.dataset.deleteHistorySale);
+        const sale = card.sales?.[saleIndex];
+        if (!sale || !confirm(`Diesen Verkauf über ${sale.quantity} Stück und ${money.format(sale.unitPrice)} pro Stück löschen?`)) return;
+        const previousQuantity = card.quantity;
+        card.quantity += sale.quantity;
+        card.sales.splice(saleIndex, 1);
+        if (!saveCards()) {
+          card.quantity = previousQuantity;
+          card.sales.splice(saleIndex, 0, sale);
+          return;
+        }
+        configureSaleForm(card);
+        render();
+        showToast("Verkauf wurde gelöscht und der Bestand angepasst.");
+      });
+
+      document.querySelector("#all-sales").addEventListener("click", event => {
+        const button = event.target.closest("[data-edit-sale-card]");
+        if (!button) return;
+        const card = cards.find(item => item.id === button.dataset.editSaleCard);
+        const saleIndex = Number(button.dataset.editSaleIndex);
+        if (!card?.sales?.[saleIndex]) return;
+        sellingCardId = card.id;
+        configureSaleForm(card, saleIndex);
+        saleDialog.showModal();
+        document.querySelector("#sale-quantity").focus();
+      });
+
+      cancelSaleEditButton.addEventListener("click", () => {
+        const card = cards.find(item => item.id === sellingCardId);
+        if (card) configureSaleForm(card);
+      });
+
+      document.querySelector("#cancel-sale-button").addEventListener("click", () => saleDialog.close());
+      saleDialog.addEventListener("close", () => {
+        sellingCardId = null;
+        editingSaleIndex = null;
       });
 
       function resetForm() {
@@ -696,9 +1031,10 @@
         download(`kartenarchiv-${dateStamp()}.json`, JSON.stringify(cards, null, 2), "application/json;charset=utf-8");
       }
       function exportCsv() {
-        const headers = ["id", "name", "set", "number", "condition", "price", "quantity", "notes", "createdAt"];
+        const headers = ["id", "name", "set", "number", "condition", "price", "quantity", "notes", "createdAt", "sales"];
         const quote = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
-        const lines = [headers.join(","), ...cards.map(card => headers.map(header => quote(card[header])).join(","))];
+        const lines = [headers.join(","), ...cards.map(card => headers.map(header =>
+          quote(header === "sales" ? JSON.stringify(card.sales || []) : card[header])).join(","))];
         download(`kartenarchiv-${dateStamp()}.csv`, "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
       }
       function dateStamp() {
@@ -728,16 +1064,29 @@
             throw new Error("Datei enthält keine gültige Kartenarchiv-JSON- oder CSV-Struktur.");
           }
           const existingIds = new Set(cards.map(card => card.id));
-          const importedIds = new Set(existingIds);
-          const additions = imported.map(card => {
-            const copy = importedIds.has(card.id) ? { ...card, id: crypto.randomUUID() } : card;
-            importedIds.add(copy.id);
-            return copy;
+          const importedKeys = new Set(cards.map(importKey));
+          const additions = [];
+          let skipped = 0;
+          imported.forEach(card => {
+            const key = importKey(card);
+            if (existingIds.has(card.id) || importedKeys.has(key)) {
+              skipped++;
+              return;
+            }
+            const copy = { ...card, sales: card.sales || [] };
+            existingIds.add(copy.id);
+            importedKeys.add(key);
+            additions.push(copy);
           });
           cards = [...additions, ...cards];
-          saveCards();
-          render();
-          showToast(`${additions.length} ${additions.length === 1 ? "Eintrag importiert" : "Einträge importiert"}.`);
+          if (additions.length) {
+            if (!saveCards()) {
+              cards = cards.slice(additions.length);
+              return;
+            }
+            render();
+          }
+          showToast(`${additions.length} ${additions.length === 1 ? "Eintrag importiert" : "Einträge importiert"}; ${skipped} doppelte ${skipped === 1 ? "Karte übersprungen" : "Karten übersprungen"}.`);
         } catch (error) {
           console.error("Import fehlgeschlagen.", error);
           showToast(`Import fehlgeschlagen: ${error.message}`, true);
@@ -745,6 +1094,17 @@
           event.target.value = "";
         }
       });
+
+      function importKey(card) {
+        return JSON.stringify([
+          card.name.trim().toLocaleLowerCase("de"),
+          card.set.trim().toLocaleLowerCase("de"),
+          card.number.trim().toLocaleLowerCase("de"),
+          card.condition,
+          card.price,
+          card.notes.trim().toLocaleLowerCase("de")
+        ]);
+      }
 
       function parseCsv(text) {
         const rows = [];
@@ -772,7 +1132,16 @@
         }
         return rows.filter(values => values.some(value => value !== "")).map(values => {
           const record = Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ""]));
-          return { ...record, price: Number(record.price), quantity: Number(record.quantity), createdAt: Number(record.createdAt) };
+          let sales = [];
+          if (record.sales) {
+            try {
+              sales = JSON.parse(record.sales);
+            } catch {
+              throw new Error("CSV enthält ungültige Verkaufsdaten.");
+            }
+            if (!Array.isArray(sales)) throw new Error("CSV enthält ungültige Verkaufsdaten.");
+          }
+          return { ...record, price: Number(record.price), quantity: Number(record.quantity), createdAt: Number(record.createdAt), sales };
         });
       }
 
