@@ -1214,31 +1214,46 @@
         bundleSelections.set(card.id, quantity);
         renderBundlePreview();
       });
+      document.querySelector("#bundle-preview").addEventListener("click", event => {
+        const removeButton = event.target.closest("[data-remove-bundle-card]");
+        if (!removeButton) return;
+        bundleSelections.delete(removeButton.dataset.removeBundleCard);
+        renderBundleCalculator();
+      });
       document.querySelector("#bundle-total-price").addEventListener("input", renderBundleCalculator);
       document.querySelector("#bundle-search").addEventListener("input", renderBundleCalculator);
       function renderBundlePreview() {
         const allocation = calculateBundleAllocation();
+        const selected = getBundleSelections();
         const preview = document.querySelector("#bundle-preview-details");
         const saveButton = document.querySelector("#save-bundle-button");
         document.querySelector("#bundle-save-actions").hidden = !allocation;
         const allocationNote = document.querySelector("#bundle-preview-note");
-        allocationNote.hidden = !allocation;
         saveButton.disabled = !allocation;
-        if (!allocation) {
+        if (!selected.length) {
+          allocationNote.hidden = true;
           preview.innerHTML = `<div class="dashboard-empty">Wähle mindestens eine Karte und gib den Gesamt-Verkaufspreis ein, um die Aufteilung zu sehen.</div>`;
           return;
         }
+        const allocatedParts = new Map((allocation?.parts || []).map(part => [part.card.id, part]));
         preview.innerHTML = `<div class="table-scroll"><table class="bundle-preview">
-          <thead><tr><th>Karte</th><th class="num">Menge</th><th class="num">Einkaufskosten</th><th class="num">Anteiliger Gewinn</th></tr></thead>
-          <tbody>${allocation.parts.map(part => `<tr>
-            <td><strong>${escapeHtml(part.card.name)}</strong>${part.card.set ? `<div class="subtext">${escapeHtml(part.card.set)}</div>` : ""}</td>
-            <td class="num">${part.quantity}</td>
-            <td class="num">${money.format(part.card.price * part.quantity)}</td>
-            <td class="num">${money.format(part.cents / 100 - part.card.price * part.quantity)}</td>
-          </tr>`).join("")}</tbody>
+          <thead><tr><th>Karte</th><th class="num">Menge</th><th class="num">Einkaufskosten</th><th class="num">Anteiliger Gewinn</th><th></th></tr></thead>
+          <tbody>${selected.map(({ card, quantity }) => {
+            const part = allocatedParts.get(card.id);
+            return `<tr>
+            <td><strong>${escapeHtml(card.name)}</strong>${card.set ? `<div class="subtext">${escapeHtml(card.set)}</div>` : ""}</td>
+            <td class="num">${quantity}</td>
+            <td class="num">${money.format(card.price * quantity)}</td>
+            <td class="num">${part ? money.format(part.cents / 100 - card.price * quantity) : "—"}</td>
+            <td><button class="button icon" type="button" data-remove-bundle-card="${escapeHtml(card.id)}" aria-label="${escapeHtml(card.name)} aus der Bundle-Rechnung entfernen" title="Aus Rechnung entfernen">×</button></td>
+          </tr>`;
+          }).join("")}</tbody>
         </table></div>
-        <div class="bundle-total-line"><span>Bundle-Gewinn gesamt</span><strong>${money.format(allocation.totalCents / 100 - allocation.totalCost)}</strong></div>`;
-        allocationNote.textContent = `Aufteilung nach ${allocation.usedEqualPerCard ? "Stückzahl (alle Einkaufskosten sind 0 €)" : "anteiligen Einkaufskosten"}.`;
+        <div class="bundle-total-line"><span>Bundle-Gewinn gesamt</span><strong>${allocation ? money.format(allocation.totalCents / 100 - allocation.totalCost) : "—"}</strong></div>`;
+        allocationNote.hidden = false;
+        allocationNote.textContent = allocation
+          ? `Aufteilung nach ${allocation.usedEqualPerCard ? "Stückzahl (alle Einkaufskosten sind 0 €)" : "anteiligen Einkaufskosten"}.`
+          : "Der anteilige Gewinn wird berechnet, sobald du einen Gesamt-Verkaufspreis eingibst.";
       }
 
       document.querySelector("#bundle-sale-date").value = toLocalDateTimeInput(Date.now());
