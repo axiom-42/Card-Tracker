@@ -74,6 +74,11 @@
     .form-grid { display: grid; grid-template-columns: 1.25fr 1.1fr .72fr 1fr .85fr .7fr 1.25fr auto; align-items: end; gap: 10px; }
     .field { min-width: 0; }
     label { display: block; margin: 0 0 5px; color: #596572; font-size: 11px; font-weight: 650; }
+    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-height: 17px; }
+    .field-label-row > label:first-child { margin-bottom: 5px; }
+    .remember-field { display: inline-flex; align-items: center; gap: 3px; margin: 0 0 5px; color: #8a949d; cursor: pointer; }
+    .remember-field svg { width: 12px; height: 12px; flex: 0 0 auto; }
+    .remember-field input { width: 13px; height: 13px; margin: 0; padding: 0; accent-color: var(--accent); cursor: pointer; }
     .required { color: var(--accent); }
     input, select, textarea {
       width: 100%; height: 38px; padding: 0 10px; border: 1px solid #dfe4e8; border-radius: 8px;
@@ -148,6 +153,8 @@
     .sale-card-name { margin-bottom: 16px; color: var(--muted); font-size: 12px; }
     .sale-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .sale-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .sale-actions[hidden] { display: none; }
+    .bundle-save-actions { margin-top: 8px; }
     .sale-history { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
     .sale-history h3, .all-sales h3 { margin: 0 0 8px; font-size: 13px; }
     .sale-history-summary { margin-bottom: 10px; color: var(--muted); font-size: 11px; }
@@ -165,6 +172,17 @@
     .sales-table td:first-child, .sales-table th:first-child { padding-left: 4px; }
     .sales-table td:last-child, .sales-table th:last-child { padding-right: 4px; }
     .sales-table .button { min-height: 29px; padding: 0 8px; font-size: 11px; }
+    .bundle-search-wrap { max-width: 520px; margin-top: 16px; }
+    .bundle-search-count { margin-top: 6px; color: var(--muted); font-size: 11px; }
+    .bundle-card-list { margin-top: 14px; }
+    .bundle-card-list td { padding: 9px 10px; }
+    .bundle-card-list input[type="checkbox"] { width: auto; height: auto; padding: 0; }
+    .bundle-quantity { width: 82px; height: 32px; }
+    .bundle-total-field { max-width: 260px; margin-top: 12px; }
+    .bundle-preview { margin-top: 14px; }
+    .bundle-preview td, .bundle-preview th { padding: 9px 10px; }
+    .bundle-total-line { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; font-weight: 700; }
+    .bundle-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
     .inventory-chart { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
     .inventory-chart h3 { margin: 0 0 5px; font-size: 13px; }
     .inventory-chart-summary { margin: 0 0 10px; color: var(--muted); font-size: 11px; }
@@ -250,13 +268,13 @@
         <span class="hint">Mit Enter speichern · Pflichtfeld: Kartenname</span>
       </div>
       <form id="card-form" class="form-grid">
-        <div class="field"><label for="name">Kartenname <span class="required">*</span></label><input id="name" name="name" required maxlength="120" placeholder="z. B. Glurak"></div>
-        <div class="field"><label for="set">Set / Edition</label><input id="set" name="set" maxlength="120" placeholder="z. B. Basis-Set"></div>
-        <div class="field"><label for="number">Karten-Nr.</label><input id="number" name="number" maxlength="32" placeholder="4/102"></div>
-        <div class="field"><label for="condition">Zustand</label><select id="condition" name="condition"></select></div>
-        <div class="field"><label for="price">Einkaufspreis / Stk. (€)</label><input id="price" name="price" type="text" inputmode="decimal" placeholder="0,00"></div>
-        <div class="field"><label for="quantity">Menge</label><input id="quantity" name="quantity" type="number" min="1" step="1" value="1" required></div>
-        <div class="field"><label for="notes">Notizen / Grading</label><input id="notes" name="notes" maxlength="240" placeholder="z. B. PSA 10"></div>
+        <div class="field"><div class="field-label-row"><label for="name">Kartenname <span class="required">*</span></label><label class="remember-field" title="Wert nach dem Hinzufügen beibehalten"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1h10l3 3v11H1V1h1zm2 1v5h7V2H9v3H5V2H4zm-1 7v5h10V9H3z"/></svg><input type="checkbox" data-remember-field="name" aria-label="Kartenname speichern"></label></div><input id="name" name="name" required maxlength="120" placeholder="z. B. Glurak"></div>
+        <div class="field"><div class="field-label-row"><label for="set">Set / Edition</label><label class="remember-field" title="Wert nach dem Hinzufügen beibehalten"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1h10l3 3v11H1V1h1zm2 1v5h7V2H9v3H5V2H4zm-1 7v5h10V9H3z"/></svg><input type="checkbox" data-remember-field="set" aria-label="Set / Edition speichern"></label></div><input id="set" name="set" maxlength="120" placeholder="z. B. Basis-Set"></div>
+        <div class="field"><div class="field-label-row"><label for="number">Karten-Nr.</label><label class="remember-field" title="Wert nach dem Hinzufügen beibehalten"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1h10l3 3v11H1V1h1zm2 1v5h7V2H9v3H5V2H4zm-1 7v5h10V9H3z"/></svg><input type="checkbox" data-remember-field="number" aria-label="Karten-Nr. speichern"></label></div><input id="number" name="number" maxlength="32" placeholder="4/102"></div>
+        <div class="field"><div class="field-label-row"><label for="condition">Zustand</label><label class="remember-field" title="Wert nach dem Hinzufügen beibehalten"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1h10l3 3v11H1V1h1zm2 1v5h7V2H9v3H5V2H4zm-1 7v5h10V9H3z"/></svg><input type="checkbox" data-remember-field="condition" aria-label="Zustand speichern"></label></div><select id="condition" name="condition"></select></div>
+        <div class="field"><div class="field-label-row"><label for="price">Einkaufspreis / Stk. (€)</label><label class="remember-field" title="Wert nach dem Hinzufügen beibehalten"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1h10l3 3v11H1V1h1zm2 1v5h7V2H9v3H5V2H4zm-1 7v5h10V9H3z"/></svg><input type="checkbox" data-remember-field="price" aria-label="Einkaufspreis speichern"></label></div><input id="price" name="price" type="text" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><div class="field-label-row"><label for="quantity">Menge</label><label class="remember-field" title="Wert nach dem Hinzufügen beibehalten"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1h10l3 3v11H1V1h1zm2 1v5h7V2H9v3H5V2H4zm-1 7v5h10V9H3z"/></svg><input type="checkbox" data-remember-field="quantity" aria-label="Menge speichern"></label></div><input id="quantity" name="quantity" type="number" min="1" step="1" value="1" required></div>
+        <div class="field"><div class="field-label-row"><label for="notes">Notizen / Grading</label><label class="remember-field" title="Wert nach dem Hinzufügen beibehalten"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1h10l3 3v11H1V1h1zm2 1v5h7V2H9v3H5V2H4zm-1 7v5h10V9H3z"/></svg><input type="checkbox" data-remember-field="notes" aria-label="Notizen / Grading speichern"></label></div><input id="notes" name="notes" maxlength="240" placeholder="z. B. PSA 10"></div>
         <div class="form-actions">
           <button class="button primary submit-button" type="submit">Hinzufügen</button>
           <button class="button cancel-button" id="cancel-edit-button" type="button" hidden>Abbrechen</button>
@@ -268,6 +286,7 @@
       <button class="button selected" id="collection-view-button" type="button" aria-pressed="true" aria-controls="collection-view">Sammlung</button>
       <button class="button" id="analytics-view-button" type="button" aria-pressed="false" aria-controls="analytics-view">Auswertung</button>
       <button class="button" id="sales-view-button" type="button" aria-pressed="false" aria-controls="sales-view">Alle Verkäufe</button>
+      <button class="button" id="bundle-view-button" type="button" aria-pressed="false" aria-controls="bundle-view">Bundle-Rechner</button>
     </nav>
 
     <div class="content-grid">
@@ -331,6 +350,29 @@
       <section class="panel" id="sales-view" aria-label="Alle Verkäufe" hidden>
         <div id="all-sales"></div>
       </section>
+      <section class="panel" id="bundle-view" aria-labelledby="bundle-heading" hidden>
+        <div class="panel-title"><h2 id="bundle-heading">Bundle-Verkauf berechnen</h2></div>
+        <p class="dashboard-copy">Wähle die Karten und Stückzahlen für das Bundle aus. Der Bundle-Gesamtpreis wird anteilig nach den Einkaufskosten der ausgewählten Stücke verteilt.</p>
+        <div class="field bundle-total-field">
+          <label for="bundle-total-price">Gesamt-Verkaufspreis des Bundles (€)</label>
+          <input id="bundle-total-price" type="text" inputmode="decimal" placeholder="z. B. 50,00">
+        </div>
+        <div class="field bundle-total-field">
+          <label for="bundle-sale-date">Verkaufszeitpunkt</label>
+          <input id="bundle-sale-date" type="datetime-local">
+        </div>
+        <div id="bundle-preview" aria-live="polite">
+          <div id="bundle-preview-details"></div>
+          <div class="sale-actions bundle-save-actions" id="bundle-save-actions" hidden>
+            <button class="button primary" id="save-bundle-button" type="button" disabled>Bundle-Verkauf speichern</button>
+          </div>
+          <p class="bundle-note" id="bundle-preview-note" hidden></p>
+        </div>
+        <div class="search-wrap bundle-search-wrap"><span aria-hidden="true">⌕</span><input id="bundle-search" type="search" aria-label="Bestand für Bundle durchsuchen" placeholder="Bestand nach Name, Set oder Nummer durchsuchen"></div>
+        <div class="bundle-search-count" id="bundle-search-count"></div>
+        <div id="bundle-card-list"></div>
+        <p class="bundle-note">Wenn alle ausgewählten Karten 0 € Einkaufskosten haben, wird der Erlös gleichmäßig pro Stück verteilt. Rundungsreste werden so verteilt, dass die Summe exakt dem Bundle-Preis entspricht.</p>
+      </section>
     </div>
     <section class="panel data-management" aria-labelledby="data-management-heading">
       <div class="panel-title">
@@ -369,6 +411,8 @@
       "use strict";
 
       const STORAGE_KEY = "kartenarchiv.pokemon.v1";
+      const FORM_PREFERENCES_KEY = "kartenarchiv.pokemon.addFormPreferences.v1";
+      const FORM_FIELDS = ["name", "set", "number", "condition", "price", "quantity", "notes"];
       const PENDING_SYNC_KEY = "kartenarchiv.pokemon.pendingOneDriveSync";
       const MICROSOFT_CLIENT_ID = "HIER_CLIENT_ID_EINTRAGEN";
       const GRAPH_SCOPES = ["Files.ReadWrite.AppFolder"];
@@ -405,9 +449,11 @@
       const submitButton = form.querySelector('[type="submit"]');
       let toastTimer;
       let cards = loadCards();
+      const rememberedFormValues = loadRememberedFormValues();
       let editingCardId = null;
       let sellingCardId = null;
       let editingSaleIndex = null;
+      const bundleSelections = new Map();
       let sort = { key: "createdAt", direction: "desc" };
       let chartPeriod = "all";
       let msalClient = null;
@@ -419,6 +465,60 @@
         return String(value ?? "").replace(/[&<>"']/g, char => ({
           "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
         })[char]);
+      }
+
+      function loadRememberedFormValues() {
+        try {
+          const stored = JSON.parse(localStorage.getItem(FORM_PREFERENCES_KEY) || "{}");
+          if (!stored || typeof stored !== "object" || Array.isArray(stored)) return {};
+          return Object.fromEntries(FORM_FIELDS
+            .filter(field => typeof stored[field] === "string")
+            .map(field => [field, stored[field]]));
+        } catch (error) {
+          console.error("Gespeicherte Eingabewerte konnten nicht geladen werden.", error);
+          return {};
+        }
+      }
+
+      function saveRememberedFormValues() {
+        try {
+          localStorage.setItem(FORM_PREFERENCES_KEY, JSON.stringify(rememberedFormValues));
+        } catch (error) {
+          console.error("Gespeicherte Eingabewerte konnten nicht gespeichert werden.", error);
+          showToast("Eingabewert konnte nicht gespeichert werden.", true);
+        }
+      }
+
+      function restoreRememberedFormValues() {
+        for (const field of FORM_FIELDS) {
+          const toggle = form.querySelector(`[data-remember-field="${field}"]`);
+          const value = rememberedFormValues[field];
+          toggle.checked = typeof value === "string";
+          if (toggle.checked) form.elements[field].value = value;
+        }
+        if (!Object.hasOwn(rememberedFormValues, "quantity")) {
+          form.elements.quantity.value = "1";
+        }
+      }
+
+      function initializeRememberedFormFields() {
+        for (const field of FORM_FIELDS) {
+          const input = form.elements[field];
+          const toggle = form.querySelector(`[data-remember-field="${field}"]`);
+          const saveCurrentValue = () => {
+            if (!toggle.checked) return;
+            rememberedFormValues[field] = input.value;
+            saveRememberedFormValues();
+          };
+          toggle.addEventListener("change", () => {
+            if (toggle.checked) rememberedFormValues[field] = input.value;
+            else delete rememberedFormValues[field];
+            saveRememberedFormValues();
+          });
+          input.addEventListener("input", saveCurrentValue);
+          input.addEventListener("change", saveCurrentValue);
+        }
+        restoreRememberedFormValues();
       }
 
       function loadCards() {
@@ -441,9 +541,18 @@
           (!("sales" in card) || (Array.isArray(card.sales) && card.sales.every(sale =>
             sale && Number.isInteger(sale.quantity) && sale.quantity > 0 &&
             Number.isFinite(sale.unitPrice) && sale.unitPrice >= 0 &&
+            (!("totalPrice" in sale) || (Number.isFinite(sale.totalPrice) && sale.totalPrice >= 0)) &&
             (!("unitCost" in sale) || (Number.isFinite(sale.unitCost) && sale.unitCost >= 0)) &&
             Number.isFinite(sale.soldAt)))) &&
           (card.quantity > 0 || (Array.isArray(card.sales) && card.sales.length > 0));
+      }
+
+      function saleRevenue(sale) {
+        return sale.totalPrice ?? sale.unitPrice * sale.quantity;
+      }
+
+      function saleProfit(sale, card) {
+        return saleRevenue(sale) - (sale.unitCost ?? card.price) * sale.quantity;
       }
 
       function saveCards(syncToOneDrive = true) {
@@ -677,7 +786,7 @@
         document.querySelector("#kpi-investment").textContent = money.format(totalInvestment);
         document.querySelector("#kpi-average").textContent = money.format(acquiredCards ? totalInvestment / acquiredCards : 0);
         const realizedProfit = allSales.reduce((sum, sale) =>
-          sum + (sale.unitPrice - (sale.unitCost ?? sale.card.price)) * sale.quantity, 0);
+          sum + saleProfit(sale, sale.card), 0);
         document.querySelector("#kpi-profit").textContent = money.format(realizedProfit);
 
         const query = document.querySelector("#search").value.trim().toLocaleLowerCase("de");
@@ -708,6 +817,7 @@
         emptyState.hidden = visible.length > 0;
         renderBreakdown(totalCards, collectionInvestment);
         renderSalesAnalysis(allSales);
+        renderBundleCalculator();
         const chartRange = getChartRange();
         renderInventoryChart(totalCards, chartRange);
         renderSalesRevenueChart(allSales, chartRange);
@@ -788,7 +898,7 @@
         const revenueByDay = new Map();
         sales.forEach(sale => {
           const day = startOfDay(sale.soldAt);
-          revenueByDay.set(day, (revenueByDay.get(day) || 0) + sale.quantity * sale.unitPrice);
+          revenueByDay.set(day, (revenueByDay.get(day) || 0) + saleRevenue(sale));
         });
         const salesByDay = [...revenueByDay.entries()].sort((a, b) => a[0] - b[0]);
         if (!salesByDay.length) {
@@ -940,8 +1050,8 @@
         const container = document.querySelector("#sales-analysis");
         const allSalesContainer = document.querySelector("#all-sales");
         const quantity = sales.reduce((sum, sale) => sum + sale.quantity, 0);
-        const revenue = sales.reduce((sum, sale) => sum + sale.unitPrice * sale.quantity, 0);
-        const profitFor = sale => (sale.unitPrice - (sale.unitCost ?? sale.card.price)) * sale.quantity;
+        const revenue = sales.reduce((sum, sale) => sum + saleRevenue(sale), 0);
+        const profitFor = sale => saleProfit(sale, sale.card);
         const profits = new Map();
         sales.forEach(sale => {
           const current = profits.get(sale.card.id) || { card: sale.card, profit: 0, investment: 0 };
@@ -991,13 +1101,13 @@
           <h3 id="all-sales-heading">Alle Verkäufe</h3>
           <div class="sales-table-wrap">
             <table class="sales-table">
-              <thead><tr><th>Zeitpunkt</th><th>Karte</th><th class="num">Menge</th><th class="num">Preis/Stk.</th><th class="num">Erlös</th><th class="num">Gewinn</th><th></th></tr></thead>
+              <thead><tr><th>Zeitpunkt</th><th>Karte</th><th class="num">Menge</th><th class="num">Ø Preis/Stk.</th><th class="num">Erlös</th><th class="num">Gewinn</th><th></th></tr></thead>
               <tbody>${[...sales].sort((a, b) => b.soldAt - a.soldAt).map(sale => `<tr>
                 <td>${escapeHtml(saleDate.format(sale.soldAt))}</td>
                 <td><strong>${escapeHtml(sale.card.name)}</strong>${sale.card.set ? `<div class="subtext">${escapeHtml(sale.card.set)}</div>` : ""}</td>
                 <td class="num">${sale.quantity}</td>
                 <td class="num">${money.format(sale.unitPrice)}</td>
-                <td class="num">${money.format(sale.quantity * sale.unitPrice)}</td>
+                <td class="num">${money.format(saleRevenue(sale))}</td>
                 <td class="num">${money.format(profitFor(sale))}</td>
                 <td><button class="button" type="button" data-edit-sale-card="${escapeHtml(sale.card.id)}" data-edit-sale-index="${sale.saleIndex}">Bearbeiten</button></td>
               </tr>`).join("")}</tbody>
@@ -1005,6 +1115,176 @@
           </div>
         </section>`;
       }
+
+      function getBundleSelections() {
+        return cards.flatMap(card => {
+          const quantity = bundleSelections.get(card.id) || 0;
+          if (quantity < 1 || card.quantity < 1) return [];
+          return [{ card, quantity: Math.min(quantity, card.quantity) }];
+        });
+      }
+
+      function calculateBundleAllocation() {
+        const selected = getBundleSelections();
+        const rawPrice = document.querySelector("#bundle-total-price").value.trim().replace(",", ".");
+        const total = rawPrice === "" ? NaN : Number(rawPrice);
+        if (!selected.length || !Number.isFinite(total) || total < 0) return null;
+
+        const totalCents = Math.round(total * 100);
+        if (!Number.isSafeInteger(totalCents)) return null;
+        const costs = selected.map(item => item.card.price * item.quantity);
+        const totalCost = costs.reduce((sum, cost) => sum + cost, 0);
+        const weights = totalCost > 0
+          ? costs
+          : selected.map(item => item.quantity);
+        const weightTotal = weights.reduce((sum, weight) => sum + weight, 0);
+        const parts = selected.map((item, index) => {
+          const exactCents = totalCents * weights[index] / weightTotal;
+          return { ...item, cents: Math.floor(exactCents), remainder: exactCents % 1 };
+        });
+        let centsLeft = totalCents - parts.reduce((sum, part) => sum + part.cents, 0);
+        [...parts].sort((a, b) => b.remainder - a.remainder).slice(0, centsLeft)
+          .forEach(part => { part.cents++; });
+        return { parts, totalCents, totalCost, usedEqualPerCard: totalCost === 0 };
+      }
+
+      function renderBundleCalculator() {
+        const list = document.querySelector("#bundle-card-list");
+        const query = document.querySelector("#bundle-search").value.trim().toLocaleLowerCase("de");
+        cards.forEach(card => {
+          const selectedQuantity = bundleSelections.get(card.id) || 0;
+          if (selectedQuantity > card.quantity) bundleSelections.set(card.id, card.quantity);
+          if (card.quantity < 1 || selectedQuantity < 1) bundleSelections.delete(card.id);
+        });
+        const selectedIds = new Set(getBundleSelections().map(item => item.card.id));
+        const availableCards = cards.filter(card => card.quantity > 0);
+        const searchableCards = availableCards.filter(card => !query ||
+          [card.name, card.set, card.number, card.notes, byCode.get(card.condition).label]
+            .some(value => value.toLocaleLowerCase("de").includes(query)));
+        document.querySelector("#bundle-search-count").textContent =
+          `${searchableCards.length} von ${availableCards.length} Karten mit Bestand`;
+        list.innerHTML = availableCards.length && searchableCards.length
+          ? `<div class="table-scroll bundle-card-list"><table><thead><tr><th>Auswahl</th><th>Karte</th><th class="num">EK/Stk.</th><th class="num">Verfügbar</th><th class="num">Menge im Bundle</th></tr></thead>
+            <tbody>${searchableCards.map(card => {
+              const quantity = bundleSelections.get(card.id) || 0;
+              return `<tr>
+                <td><input type="checkbox" data-bundle-select="${escapeHtml(card.id)}" aria-label="${escapeHtml(card.name)} zum Bundle hinzufügen" ${selectedIds.has(card.id) ? "checked" : ""} ${card.quantity < 1 ? "disabled" : ""}></td>
+                <td><strong>${escapeHtml(card.name)}</strong>${card.set ? `<div class="subtext">${escapeHtml(card.set)}</div>` : ""}</td>
+                <td class="num">${money.format(card.price)}</td>
+                <td class="num">${card.quantity}</td>
+                <td class="num"><input class="bundle-quantity" type="number" min="1" max="${card.quantity}" step="1" value="${quantity || 1}" data-bundle-quantity="${escapeHtml(card.id)}" aria-label="Menge ${escapeHtml(card.name)}" ${!selectedIds.has(card.id) || card.quantity < 1 ? "disabled" : ""}></td>
+              </tr>`;
+            }).join("")}</tbody></table></div>`
+          : `<div class="dashboard-empty">${availableCards.length ? "Keine Karten im Bestand entsprechen der Suche." : "Keine Karten mit verfügbarem Bestand."}</div>`;
+
+        renderBundlePreview();
+      }
+
+      const bundleCardList = document.querySelector("#bundle-card-list");
+      bundleCardList.addEventListener("input", event => {
+        const quantityInput = event.target.closest("[data-bundle-quantity]");
+        if (!quantityInput) return;
+        const quantity = Number(quantityInput.value);
+        const card = cards.find(item => item.id === quantityInput.dataset.bundleQuantity);
+        if (card && Number.isInteger(quantity) && quantity > 0 && quantity <= card.quantity) {
+          bundleSelections.set(card.id, quantity);
+          renderBundlePreview();
+        }
+      });
+
+      bundleCardList.addEventListener("change", event => {
+        const checkbox = event.target.closest("[data-bundle-select]");
+        if (checkbox) {
+          const card = cards.find(item => item.id === checkbox.dataset.bundleSelect);
+          if (!card) return;
+          if (checkbox.checked && card.quantity > 0) bundleSelections.set(card.id, 1);
+          else bundleSelections.delete(card.id);
+          renderBundleCalculator();
+          return;
+        }
+        const quantityInput = event.target.closest("[data-bundle-quantity]");
+        if (!quantityInput) return;
+        const quantity = Number(quantityInput.value);
+        const card = cards.find(item => item.id === quantityInput.dataset.bundleQuantity);
+        if (!card || !Number.isInteger(quantity) || quantity < 1 || quantity > card.quantity) {
+          showToast("Bitte eine gültige Bundle-Menge auswählen.", true);
+          renderBundleCalculator();
+          return;
+        }
+        bundleSelections.set(card.id, quantity);
+        renderBundlePreview();
+      });
+      document.querySelector("#bundle-total-price").addEventListener("input", renderBundleCalculator);
+      document.querySelector("#bundle-search").addEventListener("input", renderBundleCalculator);
+      function renderBundlePreview() {
+        const allocation = calculateBundleAllocation();
+        const preview = document.querySelector("#bundle-preview-details");
+        const saveButton = document.querySelector("#save-bundle-button");
+        document.querySelector("#bundle-save-actions").hidden = !allocation;
+        const allocationNote = document.querySelector("#bundle-preview-note");
+        allocationNote.hidden = !allocation;
+        saveButton.disabled = !allocation;
+        if (!allocation) {
+          preview.innerHTML = `<div class="dashboard-empty">Wähle mindestens eine Karte und gib den Gesamt-Verkaufspreis ein, um die Aufteilung zu sehen.</div>`;
+          return;
+        }
+        preview.innerHTML = `<div class="table-scroll"><table class="bundle-preview">
+          <thead><tr><th>Karte</th><th class="num">Menge</th><th class="num">Einkaufskosten</th><th class="num">Anteiliger Gewinn</th></tr></thead>
+          <tbody>${allocation.parts.map(part => `<tr>
+            <td><strong>${escapeHtml(part.card.name)}</strong>${part.card.set ? `<div class="subtext">${escapeHtml(part.card.set)}</div>` : ""}</td>
+            <td class="num">${part.quantity}</td>
+            <td class="num">${money.format(part.card.price * part.quantity)}</td>
+            <td class="num">${money.format(part.cents / 100 - part.card.price * part.quantity)}</td>
+          </tr>`).join("")}</tbody>
+        </table></div>
+        <div class="bundle-total-line"><span>Bundle-Gewinn gesamt</span><strong>${money.format(allocation.totalCents / 100 - allocation.totalCost)}</strong></div>`;
+        allocationNote.textContent = `Aufteilung nach ${allocation.usedEqualPerCard ? "Stückzahl (alle Einkaufskosten sind 0 €)" : "anteiligen Einkaufskosten"}.`;
+      }
+
+      document.querySelector("#bundle-sale-date").value = toLocalDateTimeInput(Date.now());
+
+      document.querySelector("#save-bundle-button").addEventListener("click", () => {
+        const allocation = calculateBundleAllocation();
+        const soldAt = new Date(document.querySelector("#bundle-sale-date").value).getTime();
+        if (!allocation || !Number.isFinite(soldAt)) {
+          showToast("Wähle Karten aus und gib Gesamtpreis sowie Zeitpunkt gültig ein.", true);
+          return;
+        }
+        if (allocation.parts.some(part => part.quantity > part.card.quantity)) {
+          showToast("Der Bestand einer ausgewählten Karte hat sich geändert. Bitte prüfe die Mengen.", true);
+          renderBundleCalculator();
+          return;
+        }
+        const previous = allocation.parts.map(part => ({
+          card: part.card,
+          quantity: part.card.quantity,
+          salesLength: (part.card.sales || []).length
+        }));
+        allocation.parts.forEach(part => {
+          const totalPrice = part.cents / 100;
+          part.card.quantity -= part.quantity;
+          part.card.sales = part.card.sales || [];
+          part.card.sales.push({
+            quantity: part.quantity,
+            unitPrice: totalPrice / part.quantity,
+            totalPrice,
+            unitCost: part.card.price,
+            soldAt
+          });
+        });
+        if (!saveCards()) {
+          previous.forEach(snapshot => {
+            snapshot.card.quantity = snapshot.quantity;
+            snapshot.card.sales.length = snapshot.salesLength;
+          });
+          return;
+        }
+        bundleSelections.clear();
+        document.querySelector("#bundle-total-price").value = "";
+        document.querySelector("#bundle-sale-date").value = toLocalDateTimeInput(Date.now());
+        render();
+        showToast("Bundle-Verkauf wurde gespeichert.");
+      });
 
       form.addEventListener("submit", event => {
         event.preventDefault();
@@ -1117,18 +1397,17 @@
       function renderSaleHistory(card) {
         const sales = card.sales || [];
         const soldQuantity = sales.reduce((sum, sale) => sum + sale.quantity, 0);
-        const revenue = sales.reduce((sum, sale) => sum + sale.quantity * sale.unitPrice, 0);
-        const profit = sales.reduce((sum, sale) =>
-          sum + sale.quantity * (sale.unitPrice - (sale.unitCost ?? card.price)), 0);
+        const revenue = sales.reduce((sum, sale) => sum + saleRevenue(sale), 0);
+        const profit = sales.reduce((sum, sale) => sum + saleProfit(sale, card), 0);
         document.querySelector("#sale-history-summary").textContent =
           `${soldQuantity} verkauft · Erlös ${money.format(revenue)} · Gewinn ${money.format(profit)}`;
         document.querySelector("#sale-history-list").innerHTML = sales.length
           ? sales.map((sale, index) => {
-            const saleProfit = sale.quantity * (sale.unitPrice - (sale.unitCost ?? card.price));
+            const perSaleProfit = saleProfit(sale, card);
             return `<div class="sale-history-item">
               <div class="sale-history-details">
                 <strong>${escapeHtml(saleDate.format(sale.soldAt))}</strong>
-                ${sale.quantity} Stk. × ${money.format(sale.unitPrice)} = ${money.format(sale.quantity * sale.unitPrice)} · Gewinn ${money.format(saleProfit)}
+                ${sale.quantity} Stk. · Ø ${money.format(sale.unitPrice)} / Stk. = ${money.format(saleRevenue(sale))} · Gewinn ${money.format(perSaleProfit)}
               </div>
               <div class="sale-history-actions">
                 <button class="button" type="button" data-edit-history-sale="${index}">Bearbeiten</button>
@@ -1196,6 +1475,9 @@
         Object.assign(sale, {
           quantity,
           unitPrice: price,
+          totalPrice: quantity === previousSale.quantity && price === previousSale.unitPrice
+            ? previousSale.totalPrice
+            : price * quantity,
           unitCost: sale.unitCost ?? card.price,
           soldAt
         });
@@ -1222,7 +1504,7 @@
         if (!deleteButton) return;
         const saleIndex = Number(deleteButton.dataset.deleteHistorySale);
         const sale = card.sales?.[saleIndex];
-        if (!sale || !confirm(`Diesen Verkauf über ${sale.quantity} Stück und ${money.format(sale.unitPrice)} pro Stück löschen?`)) return;
+        if (!sale || !confirm(`Diesen Verkauf über ${sale.quantity} Stück und ${money.format(saleRevenue(sale))} Gesamterlös löschen?`)) return;
         const previousQuantity = card.quantity;
         card.quantity += sale.quantity;
         card.sales.splice(saleIndex, 1);
@@ -1263,6 +1545,7 @@
         editingCardId = null;
         form.reset();
         document.querySelector("#quantity").value = "1";
+        restoreRememberedFormValues();
         formHeading.textContent = "＋ Karte hinzufügen";
         submitButton.textContent = "Hinzufügen";
         cancelEditButton.hidden = true;
@@ -1285,18 +1568,22 @@
       const collectionView = document.querySelector("#collection-view");
       const analyticsView = document.querySelector("#analytics-view");
       const salesView = document.querySelector("#sales-view");
+      const bundleView = document.querySelector("#bundle-view");
       const collectionViewButton = document.querySelector("#collection-view-button");
       const analyticsViewButton = document.querySelector("#analytics-view-button");
       const salesViewButton = document.querySelector("#sales-view-button");
+      const bundleViewButton = document.querySelector("#bundle-view-button");
       const views = {
         collection: collectionView,
         analytics: analyticsView,
-        sales: salesView
+        sales: salesView,
+        bundle: bundleView
       };
       const viewButtons = {
         collection: collectionViewButton,
         analytics: analyticsViewButton,
-        sales: salesViewButton
+        sales: salesViewButton,
+        bundle: bundleViewButton
       };
       function showView(view) {
         Object.entries(views).forEach(([name, panel]) => {
@@ -1308,6 +1595,7 @@
       collectionViewButton.addEventListener("click", () => showView("collection"));
       analyticsViewButton.addEventListener("click", () => showView("analytics"));
       salesViewButton.addEventListener("click", () => showView("sales"));
+      bundleViewButton.addEventListener("click", () => showView("bundle"));
       document.querySelector("#chart-period-picker").addEventListener("click", event => {
         const button = event.target.closest("[data-chart-period]");
         if (!button || button.dataset.chartPeriod === chartPeriod) return;
@@ -1475,6 +1763,7 @@
       }
 
       fillConditionOptions();
+      initializeRememberedFormFields();
       render();
       initializeOneDrive().catch(error => {
         console.error("OneDrive konnte nicht initialisiert werden.", error);
