@@ -197,6 +197,14 @@
     .inventory-chart-point.stock { fill: var(--green); }
     .inventory-chart-point.revenue { fill: var(--accent); }
     .inventory-chart-point { stroke: white; stroke-width: 2; }
+    .inventory-chart-point.selectable { cursor: pointer; }
+    .inventory-chart-point.selectable:hover, .inventory-chart-point.selectable:focus, .inventory-chart-point.selected { stroke: var(--ink); stroke-width: 3; outline: none; }
+    .chart-day-details { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: #fafbfc; }
+    .chart-day-details h4 { margin: 0 0 6px; font-size: 13px; }
+    .chart-day-details p { margin: 4px 0; color: var(--muted); font-size: 11px; }
+    .chart-day-details .table-scroll { margin: 8px -12px 0; }
+    .chart-day-details th:first-child, .chart-day-details td:first-child { padding-left: 12px; }
+    .chart-day-details th:last-child, .chart-day-details td:last-child { padding-right: 12px; }
     .chart-period-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; }
     .chart-period-label { margin-right: 3px; color: var(--muted); font-size: 11px; font-weight: 650; }
     .chart-period-picker .button[aria-pressed="true"] { border-color: var(--accent); background: var(--soft-red); color: var(--accent-dark); }
@@ -339,11 +347,13 @@
           <h3 id="inventory-chart-heading">Bestandsentwicklung</h3>
           <p class="inventory-chart-summary" id="inventory-chart-summary"></p>
           <div id="inventory-chart-visual"></div>
+          <div id="inventory-chart-details"></div>
         </section>
         <section class="inventory-chart" aria-labelledby="revenue-chart-heading">
           <h3 id="revenue-chart-heading">Verkaufsumsätze</h3>
           <p class="inventory-chart-summary" id="revenue-chart-summary"></p>
           <div id="revenue-chart-visual"></div>
+          <div id="revenue-chart-details"></div>
         </section>
         <p class="footnote">Anteile zeigen den Anteil an Stückzahl bzw. Gesamtinvestition.</p>
       </section>
@@ -431,6 +441,7 @@
       const byCode = new Map(CONDITIONS.map(item => [item.code, item]));
       const money = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
       const saleDate = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
+      const chartDayDate = new Intl.DateTimeFormat("de-DE", { dateStyle: "long" });
       const percent = new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
       const form = document.querySelector("#card-form");
       const body = document.querySelector("#collection-body");
@@ -456,6 +467,8 @@
       const bundleSelections = new Map();
       let sort = { key: "createdAt", direction: "desc" };
       let chartPeriod = "all";
+      let selectedInventoryChartDay = null;
+      let selectedRevenueChartDay = null;
       let msalClient = null;
       let driveAccount = null;
       let oneDriveNeedsReconnect = false;
@@ -864,6 +877,8 @@
         if (!changes.length) {
           summary.textContent = "";
           container.innerHTML = `<div class="dashboard-empty">Deine Bestandsentwicklung erscheint hier, sobald du Karten erfasst.</div>`;
+          document.querySelector("#inventory-chart-details").innerHTML = "";
+          selectedInventoryChartDay = null;
           return;
         }
 
@@ -871,17 +886,21 @@
         const lastChangeDay = changes[changes.length - 1][0];
         const end = range.start === null ? Math.max(range.end, lastChangeDay) : range.end;
         let stock = changes.reduce((sum, [day, quantity]) => day < firstDay ? sum + quantity : sum, 0);
-        const points = [{ day: firstDay, value: stock + (changesByDay.get(firstDay) || 0) }];
+        const points = [{
+          day: firstDay,
+          value: stock + (changesByDay.get(firstDay) || 0),
+          selectable: changesByDay.has(firstDay)
+        }];
         stock = points[0].value;
         changes.forEach(([day, quantity]) => {
           if (day > firstDay && day <= end) {
             stock += quantity;
-            points.push({ day, value: stock });
+            points.push({ day, value: stock, selectable: true });
           }
         });
-        if (end > points[points.length - 1].day) points.push({ day: end, value: stock });
+        if (end > points[points.length - 1].day) points.push({ day: end, value: stock, selectable: false });
 
-        summary.textContent = `Aktuell: ${currentStock.toLocaleString("de-DE")} ${currentStock === 1 ? "Karte" : "Karten"} · Verlauf aus Anlagedatum und erfassten Verkäufen rekonstruiert`;
+        summary.textContent = `Aktuell: ${currentStock.toLocaleString("de-DE")} ${currentStock === 1 ? "Karte" : "Karten"} · Punkte anklicken für Tagesdetails`;
         renderTimeSeriesChart(container, points, {
           id: "inventory-chart",
           title: "Bestandsentwicklung",
@@ -890,6 +909,12 @@
           integerTicks: true,
           formatValue: value => `${value.toLocaleString("de-DE")} Karten`
         });
+        if (selectedInventoryChartDay !== null && changesByDay.has(selectedInventoryChartDay)) {
+          renderInventoryDayDetails(selectedInventoryChartDay);
+        } else {
+          selectedInventoryChartDay = null;
+          document.querySelector("#inventory-chart-details").innerHTML = "";
+        }
       }
 
       function renderSalesRevenueChart(sales, range) {
@@ -904,6 +929,8 @@
         if (!salesByDay.length) {
           summary.textContent = `Umsatz im Zeitraum: ${money.format(0)}`;
           container.innerHTML = `<div class="dashboard-empty">Noch keine Verkaufsumsätze erfasst.</div>`;
+          document.querySelector("#revenue-chart-details").innerHTML = "";
+          selectedRevenueChartDay = null;
           return;
         }
 
@@ -913,22 +940,24 @@
         const end = range.start === null ? Math.max(range.end, lastSaleDay) : range.end;
         const periodSales = salesByDay.filter(([day]) => day >= firstDay && day <= end);
         const totalRevenue = periodSales.reduce((sum, [, revenue]) => sum + revenue, 0);
-        summary.textContent = `Umsatz im Zeitraum: ${money.format(totalRevenue)} · kumulierte Erlöse`;
+        summary.textContent = `Umsatz im Zeitraum: ${money.format(totalRevenue)} · Punkte anklicken für Tagesdetails`;
         if (!periodSales.length) {
           container.innerHTML = `<div class="dashboard-empty">Keine Verkaufsumsätze in diesem Zeitraum.</div>`;
+          document.querySelector("#revenue-chart-details").innerHTML = "";
+          selectedRevenueChartDay = null;
           return;
         }
 
         let cumulativeRevenue = 0;
         const points = [];
         if (range.start !== null && periodSales[0][0] > firstDay) {
-          points.push({ day: firstDay, value: 0 });
+          points.push({ day: firstDay, value: 0, selectable: false });
         }
         periodSales.forEach(([day, revenue]) => {
           cumulativeRevenue += revenue;
-          points.push({ day, value: cumulativeRevenue });
+          points.push({ day, value: cumulativeRevenue, selectable: true });
         });
-        if (end > points[points.length - 1].day) points.push({ day: end, value: cumulativeRevenue });
+        if (end > points[points.length - 1].day) points.push({ day: end, value: cumulativeRevenue, selectable: false });
         renderTimeSeriesChart(container, points, {
           id: "revenue-chart",
           title: "Verkaufsumsätze",
@@ -937,6 +966,52 @@
           integerTicks: false,
           formatValue: value => money.format(value)
         });
+        if (selectedRevenueChartDay !== null && periodSales.some(([day]) => day === selectedRevenueChartDay)) {
+          renderRevenueDayDetails(selectedRevenueChartDay, sales);
+        } else {
+          selectedRevenueChartDay = null;
+          document.querySelector("#revenue-chart-details").innerHTML = "";
+        }
+      }
+
+      function renderInventoryDayDetails(day) {
+        const container = document.querySelector("#inventory-chart-details");
+        const additions = cards.filter(card => startOfDay(card.createdAt) === day);
+        const additionRows = additions.map(card => {
+          const quantity = card.quantity + (card.sales || []).reduce((sum, sale) => sum + sale.quantity, 0);
+          return { card, quantity, cost: card.price * quantity };
+        });
+        const addedQuantity = additionRows.reduce((sum, item) => sum + item.quantity, 0);
+        const addedCost = additionRows.reduce((sum, item) => sum + item.cost, 0);
+        const soldOnDay = cards.flatMap(card => (card.sales || [])
+          .filter(sale => startOfDay(sale.soldAt) === day)
+          .map(sale => ({ card, sale })));
+        const soldQuantity = soldOnDay.reduce((sum, item) => sum + item.sale.quantity, 0);
+        container.innerHTML = `<section class="chart-day-details" aria-live="polite">
+          <h4>Bestandsänderungen am ${escapeHtml(chartDayDate.format(day))}</h4>
+          <p>Hinzugefügt: ${addedQuantity} Karte(n) · Einkaufskosten ${money.format(addedCost)}</p>
+          ${additionRows.length ? `<div class="table-scroll"><table><thead><tr><th>Karte</th><th>Zustand</th><th class="num">Menge hinzugefügt</th><th class="num">Einkaufskosten</th></tr></thead><tbody>
+            ${additionRows.map(({ card, quantity, cost }) => `<tr><td><strong>${escapeHtml(card.name)}</strong>${card.set ? `<div class="subtext">${escapeHtml(card.set)}</div>` : ""}</td>
+              <td>${escapeHtml(byCode.get(card.condition).label)}</td><td class="num">${quantity}</td><td class="num">${money.format(cost)}</td></tr>`).join("")}
+            </tbody></table></div>` : "<p>An diesem Tag wurden keine Karten hinzugefügt.</p>"}
+          ${soldQuantity ? `<p>Zusätzlich an diesem Tag verkauft: ${soldQuantity} Karte(n).</p>` : ""}
+        </section>`;
+      }
+
+      function renderRevenueDayDetails(day, sales) {
+        const container = document.querySelector("#revenue-chart-details");
+        const daySales = sales.filter(sale => startOfDay(sale.soldAt) === day);
+        const quantity = daySales.reduce((sum, sale) => sum + sale.quantity, 0);
+        const revenue = daySales.reduce((sum, sale) => sum + saleRevenue(sale), 0);
+        const profit = daySales.reduce((sum, sale) => sum + saleProfit(sale, sale.card), 0);
+        container.innerHTML = `<section class="chart-day-details" aria-live="polite">
+          <h4>Verkäufe am ${escapeHtml(chartDayDate.format(day))}</h4>
+          <p>${quantity} Karte(n) verkauft · Tagesumsatz ${money.format(revenue)} · Gewinn ${money.format(profit)}</p>
+          <div class="table-scroll"><table><thead><tr><th>Karte</th><th class="num">Menge</th><th class="num">Erlös</th><th class="num">Gewinn</th></tr></thead><tbody>
+            ${daySales.map(sale => `<tr><td><strong>${escapeHtml(sale.card.name)}</strong>${sale.card.set ? `<div class="subtext">${escapeHtml(sale.card.set)}</div>` : ""}</td>
+              <td class="num">${sale.quantity}</td><td class="num">${money.format(saleRevenue(sale))}</td><td class="num">${money.format(saleProfit(sale, sale.card))}</td></tr>`).join("")}
+          </tbody></table></div>
+        </section>`;
       }
 
       function renderTimeSeriesChart(container, points, chart) {
@@ -987,11 +1062,16 @@
           const point = points[index];
           return `<text class="inventory-chart-axis-label" x="${x(point.day)}" y="${height - 10}" text-anchor="middle">${dateFormatter.format(point.day)}</text>`;
         }).join("");
-        const markers = points.length <= 40 ? points.map(point =>
-          `<circle class="inventory-chart-point ${chart.series}" cx="${x(point.day)}" cy="${y(point.value)}" r="3.5"><title>${dateFormatter.format(point.day)}: ${chart.formatValue(point.value)}</title></circle>`
-        ).join("") : "";
+        const selectedDay = chart.series === "stock" ? selectedInventoryChartDay : selectedRevenueChartDay;
+        const markers = points.filter(point => point.selectable).map(point => {
+          const date = dateFormatter.format(point.day);
+          const selected = selectedDay === point.day;
+          return `<circle class="inventory-chart-point ${chart.series} selectable${selected ? " selected" : ""}" cx="${x(point.day)}" cy="${y(point.value)}" r="5"
+            role="button" tabindex="0" data-chart-day="${point.day}" data-chart-series="${chart.series}" aria-pressed="${selected}"
+            aria-label="${date}: ${chart.formatValue(point.value)}. Tagesdetails anzeigen"><title>${date}: ${chart.formatValue(point.value)} · Tagesdetails anzeigen</title></circle>`;
+        }).join("");
 
-        container.innerHTML = `<svg class="inventory-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${chart.id}-title ${chart.id}-description">
+        container.innerHTML = `<svg class="inventory-chart-svg" viewBox="0 0 ${width} ${height}" role="group" aria-labelledby="${chart.id}-title ${chart.id}-description">
           <title id="${chart.id}-title">${chart.title}</title>
           <desc id="${chart.id}-description">${chart.description}</desc>
           ${grid}
@@ -1000,6 +1080,38 @@
           ${markers}${dateLabels}
         </svg>`;
       }
+
+      function selectChartDay(event) {
+        const marker = event.target.closest("[data-chart-day]");
+        if (!marker) return;
+        if (event.type === "keydown") {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+        }
+        const day = Number(marker.dataset.chartDay);
+        if (!Number.isFinite(day)) return;
+        if (marker.dataset.chartSeries === "stock") {
+          selectedInventoryChartDay = day;
+          renderInventoryDayDetails(day);
+        } else if (marker.dataset.chartSeries === "revenue") {
+          selectedRevenueChartDay = day;
+          const sales = cards.flatMap(card => (card.sales || []).map(sale => ({ ...sale, card })));
+          renderRevenueDayDetails(day, sales);
+        } else {
+          return;
+        }
+        marker.closest("svg").querySelectorAll("[data-chart-day]").forEach(point => {
+          const selected = Number(point.dataset.chartDay) === day;
+          point.classList.toggle("selected", selected);
+          point.setAttribute("aria-pressed", String(selected));
+        });
+      }
+
+      ["#inventory-chart-visual", "#revenue-chart-visual"].forEach(selector => {
+        const container = document.querySelector(selector);
+        container.addEventListener("click", selectChartDay);
+        container.addEventListener("keydown", selectChartDay);
+      });
 
       function compareCards(a, b) {
         const direction = sort.direction === "asc" ? 1 : -1;
