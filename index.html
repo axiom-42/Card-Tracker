@@ -993,7 +993,7 @@
           ${additionRows.length ? `<div class="table-scroll"><table><thead><tr><th>Karte</th><th>Zustand</th><th class="num">Menge hinzugefügt</th><th class="num">Einkaufskosten</th></tr></thead><tbody>
             ${additionRows.map(({ card, quantity, cost }) => `<tr><td><strong>${escapeHtml(card.name)}</strong>${card.set ? `<div class="subtext">${escapeHtml(card.set)}</div>` : ""}</td>
               <td>${escapeHtml(byCode.get(card.condition).label)}</td><td class="num">${quantity}</td><td class="num">${money.format(cost)}</td></tr>`).join("")}
-            </tbody></table></div>` : "<p>An diesem Tag wurden keine Karten hinzugefügt.</p>"}
+            </tbody><tfoot><tr><th colspan="2">Gesamt</th><th class="num">${addedQuantity}</th><th class="num">${money.format(addedCost)}</th></tr></tfoot></table></div>` : "<p>An diesem Tag wurden keine Karten hinzugefügt.</p>"}
           ${soldQuantity ? `<p>Zusätzlich an diesem Tag verkauft: ${soldQuantity} Karte(n).</p>` : ""}
         </section>`;
       }
@@ -1010,7 +1010,7 @@
           <div class="table-scroll"><table><thead><tr><th>Karte</th><th class="num">Menge</th><th class="num">Erlös</th><th class="num">Gewinn</th></tr></thead><tbody>
             ${daySales.map(sale => `<tr><td><strong>${escapeHtml(sale.card.name)}</strong>${sale.card.set ? `<div class="subtext">${escapeHtml(sale.card.set)}</div>` : ""}</td>
               <td class="num">${sale.quantity}</td><td class="num">${money.format(saleRevenue(sale))}</td><td class="num">${money.format(saleProfit(sale, sale.card))}</td></tr>`).join("")}
-          </tbody></table></div>
+          </tbody><tfoot><tr><th>Gesamt</th><th class="num">${quantity}</th><th class="num">${money.format(revenue)}</th><th class="num">${money.format(profit)}</th></tr></tfoot></table></div>
         </section>`;
       }
 
